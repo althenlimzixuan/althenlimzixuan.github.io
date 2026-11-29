@@ -26,7 +26,7 @@ export const LAYOUT_RULES = {
   'grid-min-too-wide':
     'a grid column minimum is wider than a 320 px phone leaves (288 px); write minmax(min(<size>, 100%), 1fr)',
   'wide-cap':
-    'a max width wider than the reading width (38rem) is set; use the side margins instead of a cap',
+    'a max width that is not provably within the reading width (38rem) is set; use the side margins instead of a cap',
 };
 
 /** A 320 px phone minus two 16 px margins. */
@@ -62,15 +62,50 @@ function maxSizes(decls) {
 }
 
 /**
- * A bare rem or px length in pixels, or null for anything else (%, none, var(…)).
+ * Whether a max width is provably no wider than the reading width. Allowed:
+ * `none`, a percentage, `var(--w-prose)`, and a bare rem or px length up to
+ * 38rem. Anything else (ch, em, vw, min(), calc(), another custom property)
+ * cannot be proved narrow from the CSS alone, so it counts as a wide cap.
  *
  * @param {string} value
- * @returns {number | null}
+ * @returns {boolean}
  */
-function lengthPx(value) {
+function withinReadingWidth(value) {
+  if (value === 'none' || value === 'var(--w-prose)' || /^[\d.]+%$/.test(value)) return true;
   const m = value.match(/^([\d.]+)(rem|px)$/);
-  if (!m) return null;
-  return m[2] === 'rem' ? Number(m[1]) * REM_PX : Number(m[1]);
+  if (!m) return false;
+  const px = m[2] === 'rem' ? Number(m[1]) * REM_PX : Number(m[1]);
+  return px <= READING_WIDTH_PX;
+}
+
+/**
+ * The CSS with every `@media print { … }` block removed. The screen rules
+ * (margin, steps, reading width) must hold on screen; a print-only copy of
+ * one proves nothing.
+ *
+ * @param {string} css
+ * @returns {string}
+ */
+function screenOnly(css) {
+  return css.replace(/@media\s+print\s*\{(?:[^{}]|\{[^{}]*\})*\}/g, '');
+}
+
+/**
+ * Whether `--gutter: <value>` is set on :root inside a min-width media block
+ * at `<breakpoint>`, in the source form `(min-width:40rem)` or the minified
+ * form `(width>=40rem)`.
+ *
+ * @param {string} css
+ * @param {string} breakpoint
+ * @param {string} value
+ * @returns {boolean}
+ */
+function gutterStepAt(css, breakpoint, value) {
+  const bp = breakpoint.replace('.', '\\.');
+  const v = value.replace('.', '\\.');
+  return new RegExp(
+    `@media\\s*\\((?:min-width\\s*:\\s*|width\\s*>=\\s*)${bp}\\)\\s*\\{\\s*:root\\s*\\{[^}]*--gutter\\s*:\\s*${v}(?![\\d.])`,
+  ).test(css);
 }
 
 const isPage = (selector) => /\.page(?![\w-])/.test(selector);
@@ -92,14 +127,20 @@ export function layoutFailures(css) {
 
   if (/--w-(page|hero)\b/.test(css)) failures.add('removed-token');
 
-  if (!pageBlocks.some((b) => b.decls.includes('var(--gutter)'))) failures.add('no-gutter');
+  const screen = screenOnly(css);
+  const screenBlocks = blocks(screen);
 
-  const steps = ['1rem', '1.5rem', '2rem'];
-  if (!steps.every((v) => new RegExp(`--gutter:\\s*${v.replace('.', '\\.')}(?![\\d.])`).test(css))) {
-    failures.add('gutter-steps');
+  if (!screenBlocks.some((b) => b.selectors.some(isPage) && b.decls.includes('var(--gutter)'))) {
+    failures.add('no-gutter');
   }
 
-  const measured = all.some(
+  const steps =
+    /--gutter\s*:\s*1rem(?![\d.])/.test(screen) &&
+    gutterStepAt(screen, '40rem', '1.5rem') &&
+    gutterStepAt(screen, '64rem', '2rem');
+  if (!steps) failures.add('gutter-steps');
+
+  const measured = screenBlocks.some(
     (b) =>
       b.selectors.includes('main p') && maxSizes(b.decls).includes('var(--w-prose)'),
   );
@@ -110,13 +151,9 @@ export function layoutFailures(css) {
     if (px > PHONE_COLUMN_PX) failures.add('grid-min-too-wide');
   }
 
-  const wide = all.some((b) =>
-    maxSizes(b.decls).some((v) => {
-      const px = lengthPx(v);
-      return px !== null && px > READING_WIDTH_PX;
-    }),
-  );
-  if (wide) failures.add('wide-cap');
+  if (all.some((b) => maxSizes(b.decls).some((v) => !withinReadingWidth(v)))) {
+    failures.add('wide-cap');
+  }
 
   return [...failures].sort();
 }

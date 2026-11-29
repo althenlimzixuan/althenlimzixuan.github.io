@@ -35,10 +35,29 @@ if (files.length === 0) {
   process.exit(1);
 }
 
+const pages = readdirSync('dist', { recursive: true }).filter((f) => String(f).endsWith('.html'));
+
+if (pages.length === 0) {
+  console.error('verify-built-css: no HTML pages in dist — did the build emit anything?');
+  process.exit(1);
+}
+
+// Every piece of CSS the browser gets: the shared stylesheets, plus each
+// page's inline <style> blocks, where Astro puts small pages' CSS. A check
+// that read only dist/_astro/ would never see a rule that was inlined.
+const sources = [
+  ...files.map((f) => ({ name: f, css: readFileSync(join(dir, f), 'utf8') })),
+  ...pages.flatMap((p) =>
+    extractStyleBlocks(readFileSync(join('dist', String(p)), 'utf8')).map((css, i) => ({
+      name: `${String(p)} <style> #${i + 1}`,
+      css,
+    })),
+  ),
+];
+
 const failures = [];
 
-for (const file of files) {
-  const css = readFileSync(join(dir, file), 'utf8');
+for (const { name: file, css } of sources) {
 
   // 1. A timeline inside the `animation` shorthand is invalid; browsers drop
   //    the entire declaration and every animation in it silently dies.
@@ -97,12 +116,10 @@ for (const file of files) {
 
 // 4. Layout: side margins, not width caps (phase 003). Read as one stylesheet
 //    across the whole build, because Astro inlines small pages' CSS into
-//    their HTML: a cap there never reaches dist/_astro/.
-const pages = readdirSync('dist', { recursive: true }).filter((f) => String(f).endsWith('.html'));
-const builtCss = [
-  ...files.map((f) => readFileSync(join(dir, f), 'utf8')),
-  ...pages.flatMap((p) => extractStyleBlocks(readFileSync(join('dist', String(p)), 'utf8'))),
-].join('\n');
+//    their HTML: a cap there never reaches dist/_astro/. The positive rules
+//    (margin, steps, reading width) live in the shared stylesheet every page
+//    loads, so pooling cannot let one page's rule cover another's miss.
+const builtCss = sources.map((s) => s.css).join('\n');
 
 for (const id of layoutFailures(builtCss)) {
   failures.push(`layout ${id}: ${LAYOUT_RULES[id]}`);
