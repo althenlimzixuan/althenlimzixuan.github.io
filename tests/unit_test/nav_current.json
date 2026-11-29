@@ -12,6 +12,11 @@
       "expected": "true"
     },
     {
+      "name": "a nested page inside the section is current",
+      "input": { "pathname": "/work/etp/notes/", "link": { "href": "/work/etp/", "section": "/work/" } },
+      "expected": "true"
+    },
+    {
       "name": "a page outside the section is not current",
       "input": { "pathname": "/resume/", "link": { "href": "/work/etp/", "section": "/work/" } },
       "expected": null
