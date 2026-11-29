@@ -85,3 +85,7 @@ Owner merged sign-off PR #47 (merge commit acadccc). Single-repo: no component p
 ## 2026-11-29 22:41 — Staging test passed, shipping
 
 Owner staging test: "pass all", all 10 steps of F-013 passed (env local, preview of the staging code). F-013 passed. Reader check at ship: no warning (Pal Center 0.35.0 reads harness 1.9.0). Stage shipping.
+
+## 2026-11-29 22:42 — Promotion PR opened
+
+Promotion PR #48 (staging to main) opened as [HUMAN GATE]: the site is in production, so the owner merges it (Workflow Overrides). Waiting for the owner.
