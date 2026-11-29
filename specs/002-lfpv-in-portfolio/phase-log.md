@@ -60,3 +60,12 @@ Review round 1: every reviewer minor, no major or critical (no owner stop).
 - pal-review-errors: minor, 2 → 1 fixed (each facts fixture must hold claims); 1 dismissed: missing State line is by design and tested.
 - pal-review-ui: minor, 3 → 2 fixed (resume 400 px retaken after the spacing fix; Vault 400 px and dark shots added); 1 dismissed: identical "Read the case study →" names follow ETP's existing pattern, each link sits under its own project heading, CI Lighthouse accessibility passed.
 - Full check after the round: `npm test` 174 passed, exit 0; `npm run check` 0 errors 0 warnings; `npm run build` exit 0; `npm run verify:css` ok.
+
+## 2026-11-29 22:26 — Review done, reports made
+
+Review rounds 2 and 3, and the reports.
+
+- Round 2: Codex code none; pal-review-ui none; pal-review-code minor (nav helper: no nested or missing-slash case) → nested case added, missing slash dismissed (build.format directory: every built path ends in '/'); pal-review-tests minor (nothing pinned the Work link's section) → tests/unit_test/site_header.json, mutation-checked; Codex uiux minor (walkthrough placeholder) → removed from the Vault page; ETP's identical line parked in doc/later.md (ETP unchanged this phase).
+- Round 3: pal-review-tests none (fixes and the dismissal accepted). Codex uiux minor, new and outside this phase: the services cards overflow by 8 px at 320 px (checked in a browser: scrollWidth 328 at 320). ServiceList.astro is untouched by this phase, so it is a backlog bug: althenlimzixuan/althenlimzixuan.github.io#46 (Feature: F-001), on the backlog board.
+- Fix-round limit (3) reached with no open finding in this phase's code.
+- Final code commit 9cfdd8a; CI green on it (quality run 46272378697). Reports: `npm run reports -- _test_reports/site/2026-11-29-22-002-lfpv-in-portfolio`, exit 0: 180 of 180 passed; regression steps all exit 0; Lighthouse from CI unchanged on every page, new page 98 and 100.
