@@ -16,6 +16,7 @@ interface FactsFixture {
 const FIXTURES = [
   'tests/unit_test/etp_facts.json',
   'tests/unit_test/vault_facts.json',
+  'tests/unit_test/landing_selected_work.json',
 ];
 
 // Prose in .mdx and .astro files wraps mid-sentence, so a phrase is matched
