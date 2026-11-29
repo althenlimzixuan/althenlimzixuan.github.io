@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>003 — Use the full screen width</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--muted:#59636e;--border:#d1d9e0;--code:#f6f8fa;--link:#0969da}
+@media (prefers-color-scheme: dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--border:#3d444d;--code:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}
+body{margin:0;padding:1rem;background:var(--bg);color:var(--fg);font:1rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:break-word}
+a{color:var(--link)}
+h1,h2,h3{line-height:1.25}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+pre{background:var(--code);padding:.75rem;border-radius:6px;overflow-x:auto}
+code{background:var(--code);padding:.1em .3em;border-radius:4px}
+pre code{background:none;padding:0}
+table{display:block;overflow-x:auto;border-collapse:collapse;max-width:100%}
+th,td{border:1px solid var(--border);padding:.35rem .6rem}
+blockquote{margin:1rem 0;padding:0 1rem;border-left:4px solid var(--border);color:var(--muted)}
+figure{margin:1rem 0;overflow-x:auto}
+figure pre.mermaid{background:none;text-align:center}
+figcaption{color:var(--muted);font-size:.9em;text-align:center}
+details{margin:1rem 0;border-top:1px solid var(--border)}
+summary{cursor:pointer;font-weight:600;font-size:1.25rem;padding:.5rem 0}
+img{max-width:100%}
+</style>
+</head>
+<body>
+<h1>003 — Use the full screen width</h1>
+<ul>
+<li><strong>Status:</strong> Draft</li>
+<li><strong>Roadmap card:</strong> F-011 — Use the full screen width, with althenlimzixuan/althenlimzixuan.github.io#46 (the landing page scrolls sideways at 320 px)</li>
+<li><strong>Vehicle:</strong> phase</li>
+</ul>
+<blockquote>
+<p>Reads in about 7 minutes. Written in plain English for you; detail sits in the Appendix.</p>
+</blockquote>
+<h2>Summary</h2>
+<ol>
+<li>This phase removes the two width limits that keep every page in a centred column (68rem for
+the page, 46rem for the hero) and lets side margins decide where content stops, as you asked in
+decision 7.</li>
+<li>It covers <strong>F-011 — Use the full screen width</strong>, and the open bug <strong>#46</strong>: on a 320 px phone the
+landing page scrolls sideways because the &quot;What I do&quot; cards are too wide. Both are the same
+piece of CSS, so they ship together.</li>
+<li>At the end, on a wide screen, the header, the hero and every section reach from one side margin
+to the other, while each paragraph still wraps at a comfortable reading length.</li>
+<li>The margins are the ones the ui-ux-pro-max skill recommends: <strong>16 px on phones, 24 px from
+640 px wide, 32 px from 1024 px wide</strong>. The biggest call: paragraphs keep their reading width
+and sit on the left margin, in line with the headings; they are not stretched and not centred.</li>
+<li>Questions for you: <strong>1</strong>.</li>
+</ol>
+<h2>Questions for the owner</h2>
+<p>Reply in one line, like &quot;accept all&quot; or &quot;accept all except 1: B&quot;.</p>
+<ol>
+<li><strong>What margin on very wide screens (wider than 1440 px)?</strong> Options: A) the skill's 32 px at
+every width from 1024 px up, so a 2560 px monitor uses its whole width; B) 32 px up to
+1440 px, then the margin grows with the screen (about 5% of the width each side: about 96 px at
+1920 px, 128 px at 2560 px). <strong>Recommended: A</strong> — it is the skill's recommendation, it is one
+simple rule, and it does what you asked: use the screen, with margins and no caps.</li>
+</ol>
+<h2>Calls I made</h2>
+<p>Small decisions already made. Tell me if you disagree with any.</p>
+<ol>
+<li><strong>One home for the margin.</strong> The margin is one value in <code>src/styles/tokens.css</code> (16, 24 or
+32 px by screen width), and the page frame in <code>global.css</code> uses it. The 68rem and 46rem limits
+are deleted, not just unused, so nothing can quietly bring a cap back.</li>
+<li><strong>One home for the reading width.</strong> Paragraphs keep the existing 38rem reading width (about
+65 to 75 characters a line, the skill's rule), now set once for every paragraph on the site
+instead of in separate places.</li>
+<li><strong>Headlines may run wide, but in even lines.</strong> The hero headline loses its 46rem limit and
+takes the full text column; long headlines break into lines of about equal length instead of
+one long line and a short leftover word.</li>
+<li><strong>The hero drawing moves to the right margin.</strong> On screens 960 px and wider it sits at the far
+right, so the hero fills the width.</li>
+<li><strong>Cards spread out.</strong> The &quot;What I do&quot; cards fill the width in as many columns as fit (three or
+four on a wide screen). Each card's description still wraps at reading width.</li>
+<li><strong>#46 is fixed in the same rule:</strong> a card column may shrink below its usual minimum when the
+screen is narrower than it, so a 320 px phone never scrolls sideways.</li>
+<li><strong>The thread stays where it is</strong> (the thin line down the left of the landing page), halfway
+inside the margin. On phones the text sits 8 px from it instead of 16 px, because the phone
+margin shrinks from 24 px to the skill's 16 px.</li>
+<li><strong>Printing does not change.</strong> The printed resume already ignores page widths; it stays as it is.</li>
+<li><strong>Fonts, sizes and colours do not change.</strong> Only where content stops changes.</li>
+<li><strong>The closing call to action and the not-found page lose their 38rem box too.</strong> Their
+headings run wide like every other heading; their paragraphs keep the reading width.</li>
+<li><strong>Codex doc F1: rated minor, fixed</strong> (the two boxes above were in the Appendix table but not
+named in the spec; naming them changes nothing you approved on the card).</li>
+<li><strong>The case-study bodies stay one reading column</strong> on the left margin. On a very wide screen
+there is empty space to their right; filling it (side notes, two columns) would be a new
+design, not a width change, so it is out of scope.</li>
+</ol>
+<h2>Features</h2>
+<h3>F-011 — Use the full screen width</h3>
+<p><strong>Why:</strong> You want pages to use the screen's width instead of sitting in narrow centred columns;
+side margins, not width caps, should set where content stops.</p>
+<p><strong>Use case:</strong> A visitor on a wide screen sees the hero and every section fill the screen, inside
+even side margins, while paragraphs keep a readable line length.</p>
+<p><strong>Test script</strong> (on the local preview: <code>npm run build &amp;&amp; npm run preview</code> from <code>staging</code>, in a
+browser window at least 1440 px wide):</p>
+<ol>
+<li>Do: Open <code>/</code> → Expect: the site name in the header, the hero headline and every section
+heading start the same short distance (about 32 px) from the window's left edge; the header
+links end about 32 px from the right edge. No wide empty bands on either side.</li>
+<li>Do: Look at the hero → Expect: the headline runs across the width in lines of about equal
+length; the drawing beside it sits near the right margin; the paragraph under the headline
+wraps at a comfortable reading length (about 65 to 75 characters a line).</li>
+<li>Do: Scroll to &quot;What I do&quot; → Expect: the cards spread across the full width in three or more
+columns; each card's description wraps at reading length.</li>
+<li>Do: Scroll to &quot;Selected work&quot;, &quot;How I build&quot;, &quot;About&quot; and the closing call to action → Expect:
+each section's heading starts at the same left margin; the closing heading is no longer held
+in a narrow box; paragraphs keep their reading length.</li>
+<li>Do: Open <code>/work/etp/</code>, then <code>/resume/</code>, then a page that does not exist (<code>/nope/</code>) → Expect:
+the title starts at the same left margin as on <code>/</code>; the ETP architecture module uses the wider page; body paragraphs keep their reading length
+and line up with the title (by design: case-study text stays one reading column, so on a very
+wide screen there is empty space to its right).</li>
+<li>Do: Make the window 320 px wide (browser developer tools, device toolbar, width 320) and open
+<code>/</code>, <code>/work/etp/</code> and <code>/resume/</code> → Expect: no page scrolls sideways, and the margins are about
+16 px (this is #46).</li>
+<li>Do: Open <code>/resume/</code> and use the browser's print preview → Expect: it looks as it did before
+this phase.</li>
+</ol>
+<h2>UX outline</h2>
+<ol>
+<li>Every page: the header, the main content and the footer reach from margin to margin.</li>
+<li>Landing: hero headline wide, drawing at the right; cards in as many columns as fit; the thread
+unchanged.</li>
+<li>Case studies, &quot;How I build&quot;, resume, not-found page: title and lead modules use the width;
+paragraphs stay at reading width on the left margin.</li>
+</ol>
+<p><strong>QA seeds:</strong> none (a static site; every page is built from the content already in the repo).</p>
+<h2>Infrastructure</h2>
+<figure><pre class="mermaid">flowchart LR
+    %% doc/infra.mmd: every runtime part of the project and how they connect.
+    %% Hygiene: names and kinds only; never project ids, hostnames, client ids, keys or URLs.
+    visitor([Visitor])
+    site[&#34;Static site (Astro build, plain HTML and CSS)&#34;]
+    pages[&#34;GitHub Pages hosting&#34;]
+    ci[&#34;GitHub Actions (quality checks and deploy)&#34;]
+    mail[&#34;Visitor&#39;s own email app&#34;]
+
+    visitor --&gt; pages
+    pages --&gt; site
+    site --&gt;|mailto link| mail
+    ci -.-&gt;|deploys from main| pages</pre><figcaption>Infrastructure</figcaption></figure>
+<p>Added or changed in this phase: no change.</p>
+<h2>Out of scope</h2>
+<ul>
+<li>New layouts for wide screens: side notes, two-column case studies, a wider type scale.</li>
+<li>Centring the reading column (you asked for margins, not centred columns).</li>
+<li>The other approved cards, F-012 (WhatsApp and LinkedIn contact) and F-014 (the Ellovia brand):
+each runs as its own card after this one.</li>
+<li>Changing the font sizes, colours or the 38rem reading width itself.</li>
+</ul>
+<details><summary>Appendix</summary>
+</h2>
+<!-- raw HTML omitted -->
+<p><strong>Where the limits are today</strong> (all removed or replaced):</p>
+<table>
+<thead>
+<tr>
+<th>Place</th>
+<th>Today</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tokens.css</code></td>
+<td><code>--w-page: 68rem</code>, <code>--w-hero: 46rem</code></td>
+<td>deleted; <code>--gutter</code> added (1rem, 1.5rem from 40rem, 2rem from 64rem)</td>
+</tr>
+<tr>
+<td><code>global.css</code> <code>.page</code></td>
+<td><code>max-width: 68rem</code>, 24 px side padding</td>
+<td>no max width; side padding <code>--gutter</code></td>
+</tr>
+<tr>
+<td><code>Hero.astro</code></td>
+<td>46rem, then 68rem from 60rem; text 46rem</td>
+<td>no cap; text column takes the free width</td>
+</tr>
+<tr>
+<td><code>ProseLayout.astro</code> <code>.head</code></td>
+<td>46rem</td>
+<td>no cap</td>
+</tr>
+<tr>
+<td><code>resume.astro</code> <code>.resume</code></td>
+<td>46rem (screen only)</td>
+<td>no cap</td>
+</tr>
+<tr>
+<td><code>ServiceList.astro</code></td>
+<td>columns at least 19rem</td>
+<td>at least <code>min(19rem, 100%)</code> (#46)</td>
+</tr>
+<tr>
+<td><code>ClosingCta.astro</code> <code>.inner</code>, <code>404.astro</code> <code>.notfound</code></td>
+<td>38rem box around heading and text</td>
+<td>no box; their paragraphs follow the one rule below</td>
+</tr>
+<tr>
+<td><code>.prose</code>, hero lede, card tagline, scrolly step</td>
+<td>38rem each, in separate places</td>
+<td>one rule: every paragraph at most 38rem</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The margin values come from the ui-ux-pro-max skill</strong> (its responsive padding rule: 16, 24 and
+32 px, at the 640 px and 1024 px steps). The same skill also suggests an 80rem cap on page width;
+that part is not used, because decision 7 replaces caps with margins.</p>
+<p><strong>Reading width.</strong> 38rem in Source Serif 4 at the base size is about 65 to 75 characters a line,
+which is the skill's line-length rule. It is kept as the one width limit, on paragraphs only.</p>
+<p><strong>Even headline lines</strong> use the CSS <code>text-wrap: balance</code> rule. A browser without it wraps as today;
+nothing breaks.</p>
+<p><strong>Checks.</strong> The built CSS is checked (as <code>npm run verify:css</code> does) so that the page frame has no
+maximum width and paragraphs keep the reading width; the existing Lighthouse (95 or more) and link
+checks run as usual.</p>
+<!-- raw HTML omitted -->
+</details>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad: true, theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default'});</script>
+</body>
+</html>

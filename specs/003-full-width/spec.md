@@ -40,7 +40,7 @@ Small decisions already made. Tell me if you disagree with any.
    are deleted, not just unused, so nothing can quietly bring a cap back.
 2. **One home for the reading width.** Paragraphs keep the existing 38rem reading width (about
    65 to 75 characters a line, the skill's rule), now set once for every paragraph on the site
-   instead of in six separate places.
+   instead of in separate places.
 3. **Headlines may run wide, but in even lines.** The hero headline loses its 46rem limit and
    takes the full text column; long headlines break into lines of about equal length instead of
    one long line and a short leftover word.
@@ -55,7 +55,11 @@ Small decisions already made. Tell me if you disagree with any.
    margin shrinks from 24 px to the skill's 16 px.
 8. **Printing does not change.** The printed resume already ignores page widths; it stays as it is.
 9. **Fonts, sizes and colours do not change.** Only where content stops changes.
-10. **The case-study bodies stay one reading column** on the left margin. On a very wide screen
+10. **The closing call to action and the not-found page lose their 38rem box too.** Their
+    headings run wide like every other heading; their paragraphs keep the reading width.
+11. **Codex doc F1: rated minor, fixed** (the two boxes above were in the Appendix table but not
+    named in the spec; naming them changes nothing you approved on the card).
+12. **The case-study bodies stay one reading column** on the left margin. On a very wide screen
     there is empty space to their right; filling it (side notes, two columns) would be a new
     design, not a width change, so it is out of scope.
 
@@ -81,9 +85,10 @@ browser window at least 1440 px wide):
 3. Do: Scroll to "What I do" → Expect: the cards spread across the full width in three or more
    columns; each card's description wraps at reading length.
 4. Do: Scroll to "Selected work", "How I build", "About" and the closing call to action → Expect:
-   each section's heading starts at the same left margin; paragraphs keep their reading length.
-5. Do: Open `/work/etp/`, then `/resume/` → Expect: the title starts at the same left margin as on
-   `/`; the ETP architecture module uses the wider page; body paragraphs keep their reading length
+   each section's heading starts at the same left margin; the closing heading is no longer held
+   in a narrow box; paragraphs keep their reading length.
+5. Do: Open `/work/etp/`, then `/resume/`, then a page that does not exist (`/nope/`) → Expect:
+   the title starts at the same left margin as on `/`; the ETP architecture module uses the wider page; body paragraphs keep their reading length
    and line up with the title (by design: case-study text stays one reading column, so on a very
    wide screen there is empty space to its right).
 6. Do: Make the window 320 px wide (browser developer tools, device toolbar, width 320) and open
@@ -131,7 +136,8 @@ Added or changed in this phase: no change.
 | `ProseLayout.astro` `.head` | 46rem | no cap |
 | `resume.astro` `.resume` | 46rem (screen only) | no cap |
 | `ServiceList.astro` | columns at least 19rem | at least `min(19rem, 100%)` (#46) |
-| `.prose`, hero lede, card tagline, scrolly step, closing CTA, 404 | 38rem each, in six places | one rule: every paragraph at most 38rem |
+| `ClosingCta.astro` `.inner`, `404.astro` `.notfound` | 38rem box around heading and text | no box; their paragraphs follow the one rule below |
+| `.prose`, hero lede, card tagline, scrolly step | 38rem each, in separate places | one rule: every paragraph at most 38rem |
 
 **The margin values come from the ui-ux-pro-max skill** (its responsive padding rule: 16, 24 and
 32 px, at the 640 px and 1024 px steps). The same skill also suggests an 80rem cap on page width;
