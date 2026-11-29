@@ -143,9 +143,19 @@
   label: need
   why: Ellovia Vault is the second Ellovia product and the site shows only ETP; a second case study is proof the owner ships more than one product.
   use_case: A prospect opens the Ellovia Vault case study and reads how it was built, with no live link until its store listing is public.
-  status: picked
-  phase: ""
-  test_script: []
+  status: code-review
+  phase: "002"
+  test_script:
+    - {step: 1, do: "Open / and scroll to Selected work.", expect: "The ETP card, then a smaller Ellovia Vault card with its tagline, \"Internal testing\", and \"Read the case study →\"."}
+    - {step: 2, do: "Click the Vault card's link.", expect: "/work/ellovia-vault/ opens; the page title and the browser tab both read \"Ellovia Vault\"."}
+    - {step: 3, do: "Read the facts at the top and the stack list.", expect: "\"API, Android app\", \"14\" phases, \"On the device\", \"Internal testing\"; PostgreSQL and libsodium are in the stack; Django is not."}
+    - {step: 4, do: "Look for a live-demo or store link.", expect: "There is none (by design: Vault is not public yet, and its website is a \"coming soon\" page)."}
+    - {step: 5, do: "Read \"What I built\".", expect: "An API and an Android app; a short list of what shipped, including that the field you type in stays above the keyboard on small phones (this is #37)."}
+    - {step: 6, do: "Read the four decisions.", expect: "Entries reach the server only as ciphertext, names included, because they are encrypted on the phone, and the same section says this does not hold against a server that is itself taken over; there is no master password; recovery uses a passkey backup, approving a new phone from the old one, or a recovery code with a 72-hour hold; a \"Notify\" alert carries no secret."}
+    - {step: 7, do: "Read \"Honest limitations\".", expect: "Android only; not public yet; no independent security review of the encryption yet; it does not protect against a server that is itself taken over; recovery through trusted contacts is not built; a redesign is under way, so the screens will change; it is in internal testing with a small group of family testers, naming no one."}
+    - {step: 8, do: "Press Ctrl+F on the Vault page and search \"Family Password\".", expect: "No match (by design: the product's first name carried the family surname)."}
+    - {step: 9, do: "Open /resume/ and read Selected work.", expect: "Ellovia Vault appears under ETP, with \"Read the case study →\" opening /work/ellovia-vault/."}
+    - {step: 10, do: "Open /work/etp/.", expect: "The ETP case study is unchanged, architecture walkthrough included."}
   results: []
 - id: F-014
   name: Mention the Ellovia brand

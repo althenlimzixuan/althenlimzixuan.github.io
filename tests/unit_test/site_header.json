@@ -1,0 +1,14 @@
+{
+  "description": "the header's Work link stands for every case study under /work/ (phase 002, Codex uiux F1)",
+  "input": {},
+  "expected": {
+    "present": [
+      { "file": "src/components/SiteHeader.astro", "text": "{ href: '/work/etp/', label: 'Work', section: '/work/' }" },
+      { "file": "src/components/SiteHeader.astro", "text": "aria-current={currentState(pathname, l)}" },
+      { "file": "src/components/SiteHeader.astro", "text": "nav a[aria-current] {" }
+    ],
+    "absent": [
+      { "file": "src/components/SiteHeader.astro", "text": "pathname === href" }
+    ]
+  }
+}

@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { metricValue, splitFeatured } from '../lib/featured';
 
 interface Props {
   class?: string;
@@ -7,17 +8,11 @@ interface Props {
 
 const { class: className } = Astro.props;
 
-const featured = (await getCollection('projects'))
-  .filter((p) => p.data.featured)
-  .sort((a, b) => a.data.order - b.data.order)[0];
+// The lead project gets the full card; every other featured project gets a
+// compact card under it, so the lead stays the main proof.
+const { lead, others } = splitFeatured(await getCollection('projects'));
 
-if (!featured) {
-  throw new Error(
-    'No featured project found. At least one entry in src/content/projects must set featured: true.',
-  );
-}
-
-const { data, id } = featured;
+const { data, id } = lead;
 ---
 
 <section class:list={['page', 'section', className]} aria-labelledby="work-heading">
@@ -50,6 +45,28 @@ const { data, id } = featured;
       <a href={`/work/${id}/`}>Read the case study →</a>
     </p>
   </article>
+
+  {
+    others.length > 0 && (
+      <ul class="others">
+        {others.map((p) => {
+          const state = metricValue(p.data.metrics, 'State');
+          return (
+            <li class="compact">
+              <h3>
+                <a href={`/work/${p.id}/`}>{p.data.title}</a>
+              </h3>
+              <p class="tagline">{p.data.tagline}</p>
+              {state && <p class="state">{state}</p>}
+              <p class="more">
+                <a href={`/work/${p.id}/`}>Read the case study →</a>
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    )
+  }
 </section>
 
 <style>
@@ -127,4 +144,39 @@ const { data, id } = featured;
     font-family: var(--f-mono);
     font-weight: 600;
   }
+
+  /* Other featured projects: the lead card's frame with less padding and no
+     figures or stack, so the lead stays the main proof. */
+  .others {
+    display: grid;
+    gap: var(--s-6);
+    list-style: none;
+    padding: 0;
+    margin-block-start: var(--s-6);
+  }
+
+  .compact {
+    border: 1px solid var(--c-rule);
+    border-radius: var(--radius);
+    padding: var(--s-6);
+    background: var(--c-surface);
+  }
+
+  .compact h3 { font-size: var(--t-xl); }
+
+  .compact .tagline {
+    font-size: var(--t-base);
+    margin-block-start: var(--s-2);
+  }
+
+  .state {
+    font-family: var(--f-mono);
+    font-size: var(--t-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--c-muted);
+    margin-block-start: var(--s-4);
+  }
+
+  .compact .more { margin-block-start: var(--s-4); }
 </style>
