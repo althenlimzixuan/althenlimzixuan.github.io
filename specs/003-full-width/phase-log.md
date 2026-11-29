@@ -39,3 +39,7 @@ Plan auto-approved (no plan stop). Stage building, inline, 2 tasks.
 - Render check (local preview, browser tools): at 320 px scrollWidth equals clientWidth on all 6 pages, margin 16 px. Thread rule and tick at 8 / 12 / 16 px for 400 / 700 / 1100 px, heading at 16 / 24 / 32 px, so the tick ends where the heading starts. `.motif` none at 959 px, block at 960 px. At 1440 px: header content ends 32 px from the right of the viewport, h1 at 32 px, lede 608 px wide, 4 service columns. At 2560 px: h1 at 32 px, no sideways scroll. Print preview of /resume/ pixel-identical to the before shot (no difference box). Landing shots retaken with reduced motion so scroll-driven heading wipes show at rest.
 - Two calls made during the build, both for spec step 5 (the title and module line up on one margin): a `.page` nested in another adds no second margin (the ETP architecture module had a double margin before this phase: 24 px, it would have been 32 px); the case-study eyebrow label opts out of the paragraph reading width (`max-width: none`), since at 38rem its role line wrapped "— present" onto a line of its own. After both: on /work/etp/ at 2560 px the title, module heading and body all start at 32 px, eyebrow on one line.
 - CLAUDE.md: the layout rules under verify:css, and the margin rule under Visual design.
+
+## 2026-11-29 23:43 — Code PR opened
+
+Code PR #51 opened (docs/003-full-width into dev). merge-check clean. CI running.
