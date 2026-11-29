@@ -69,3 +69,7 @@ Review round 1 (all reviewers in parallel on 04e5108):
 ## 2026-11-30 00:03 — Code PR merged, sign-off
 
 Reports pass (pal-review-tests reports check: none). Code PR #51 merged into dev (merge guard exit 0, CI green on f1c68b3). #46 closed by the PR. Stage signoff.
+
+## 2026-11-30 00:07 — Sign-off merged, ready for test
+
+Sign-off PR #52 (dev to staging) merged on its own under auto-promote (merge guard exit 0). Single-repo: no component promotions; no qa_command. Stage staging-test, env local: origin/staging code equals the final code commit 1827fdd (no diff in src, scripts, public, config or packages), so the preview built from it at http://127.0.0.1:4391/ serves staging. Pre-flight: preview answers 200 on /, /work/etp/, /resume/, /how-i-build/; free memory 4.9 GiB; no API, Docker, accounts or phones in this project. F-011 not-tested; waiting for the owner.
