@@ -121,6 +121,14 @@ Added or changed in this phase: no change.
   each runs as its own card after this one.
 - Changing the font sizes, colours or the 38rem reading width itself.
 
+### Settled by the owner
+
+Decided by the owner (`doc/decisions.md`): not findings unless the code breaks one.
+
+- Decision 7: The hero and page width caps (46rem and 68rem): change them now or as their own card? How far should "maximize" go? → Own card F-011. Use side margins instead of width caps, with the margin recommended by the ui-ux-pro-max skill; paragraphs keep a readable line length.
+- Decision 13: What margin on very wide screens (wider than 1440 px)? → A. The skill's 32 px at every width from 1024 px up (16 px on phones, 24 px from 640 px), so a wide monitor uses its whole width.
+- Decision 12: Keep the owner's gate on the sign-off and ship PRs? → No: PF runs with `auto-promote`; the ship PR still waits for the owner's staging test.
+
 ## Appendix
 
 <details>
