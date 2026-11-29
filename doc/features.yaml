@@ -125,8 +125,8 @@
   label: need
   why: The owner wants pages to use the screen's width instead of sitting in narrow centred columns; side margins, not width caps, should set where content stops.
   use_case: A visitor on a wide screen sees the hero and every section fill the screen, inside even side margins, while paragraphs keep a readable line length.
-  status: picked
-  phase: ""
+  status: brainstorming
+  phase: "003"
   test_script: []
   results: []
 - id: F-012
