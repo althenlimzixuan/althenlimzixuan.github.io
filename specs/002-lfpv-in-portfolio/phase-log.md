@@ -3,3 +3,11 @@
 Pickup PF-pickup-2026-11-29 claimed the approved card althenlimzixuan/althenlimzixuan.github.io#37, the follow-up of LFPV F-030 (screens move up for the keyboard).
 The site has no Ellovia Vault content yet, so the issue's "update LFPV information" can only land inside the approved F-013 case study. F-013 joins the bundle, asked of Pal Center with `extend`.
 Mode: Company mode on, veto window 1 hour.
+
+## 2026-11-29 21:49 — Spec sent for review
+
+Spec drafted from Vault's own docs (read 29 Nov 2026 from dev); every claim and its source is in the spec's Appendix A.
+Codex doc review: verdict minor, one wording finding (security claims read as absolute), fixed in call 5 and step 6. Report: reviews/codex-doc-2026-11-29-2148.md.
+Extend was not needed: Pal Center reads F-013 as the phase's lead feature from phase-state.yaml.
+Spec page: https://claude.ai/artifact/FAxopSaecttoTc9nDMoFLP, 3 questions.
+The decision is held (pal-work hold): the spec puts new public content about a product the owner's family uses on the site, so it never passes by default.
