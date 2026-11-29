@@ -1,136 +1,150 @@
-# 003 — Full width
+# 003 — Use the full screen width
 
 - **Status:** Draft
-- **Roadmap card:**
+- **Roadmap card:** F-011 — Use the full screen width, with althenlimzixuan/althenlimzixuan.github.io#46 (the landing page scrolls sideways at 320 px)
 - **Vehicle:** phase
 
-> Reads in about 10 minutes: about 1,500 words plus diagrams. Detail that does not fit goes in the
-> Appendix. If it still does not fit, split the phase. Written in plain English for you: no jargon,
-> and the test steps and diagrams use the words you would use.
+> Reads in about 7 minutes. Written in plain English for you; detail sits in the Appendix.
 
 ## Summary
 
-1. (What this phase builds, in one sentence.)
-2. (Which features it covers, by id and name.)
-3. (What you will be able to do at the end.)
-4. (The biggest choice made for you, and why.)
-5. (Questions below that need your answer: how many.)
+1. This phase removes the two width limits that keep every page in a centred column (68rem for
+   the page, 46rem for the hero) and lets side margins decide where content stops, as you asked in
+   decision 7.
+2. It covers **F-011 — Use the full screen width**, and the open bug **#46**: on a 320 px phone the
+   landing page scrolls sideways because the "What I do" cards are too wide. Both are the same
+   piece of CSS, so they ship together.
+3. At the end, on a wide screen, the header, the hero and every section reach from one side margin
+   to the other, while each paragraph still wraps at a comfortable reading length.
+4. The margins are the ones the ui-ux-pro-max skill recommends: **16 px on phones, 24 px from
+   640 px wide, 32 px from 1024 px wide**. The biggest call: paragraphs keep their reading width
+   and sit on the left margin, in line with the headings; they are not stretched and not centred.
+5. Questions for you: **1**.
 
 ## Questions for the owner
 
-Only questions that change what gets built. Reply in one line, like "accept all" or
-"accept all except 2: B".
+Reply in one line, like "accept all" or "accept all except 1: B".
 
-1. (The question.) Options: A) (…) B) (…). **Recommended: A** — (why, in one line).
-
-## Rulings
-
-(Only while you change the spec in the session: your rulings, numbered and dated, one line each.
-Delete the section when there are none.)
-
-1. YYYY-MM-DD: (the ruling)
+1. **What margin on very wide screens (wider than 1440 px)?** Options: A) the skill's 32 px at
+   every width from 1024 px up, so a 2560 px monitor uses its whole width; B) 32 px up to
+   1440 px, then the margin grows with the screen (about 5% of the width each side: about 96 px at
+   1920 px, 128 px at 2560 px). **Recommended: A** — it is the skill's recommendation, it is one
+   simple rule, and it does what you asked: use the screen, with margins and no caps.
 
 ## Calls I made
 
 Small decisions already made. Tell me if you disagree with any.
 
-1. (The call, and the reason in one line.)
+1. **One home for the margin.** The margin is one value in `src/styles/tokens.css` (16, 24 or
+   32 px by screen width), and the page frame in `global.css` uses it. The 68rem and 46rem limits
+   are deleted, not just unused, so nothing can quietly bring a cap back.
+2. **One home for the reading width.** Paragraphs keep the existing 38rem reading width (about
+   65 to 75 characters a line, the skill's rule), now set once for every paragraph on the site
+   instead of in six separate places.
+3. **Headlines may run wide, but in even lines.** The hero headline loses its 46rem limit and
+   takes the full text column; long headlines break into lines of about equal length instead of
+   one long line and a short leftover word.
+4. **The hero drawing moves to the right margin.** On screens 960 px and wider it sits at the far
+   right, so the hero fills the width.
+5. **Cards spread out.** The "What I do" cards fill the width in as many columns as fit (three or
+   four on a wide screen). Each card's description still wraps at reading width.
+6. **#46 is fixed in the same rule:** a card column may shrink below its usual minimum when the
+   screen is narrower than it, so a 320 px phone never scrolls sideways.
+7. **The thread stays where it is** (the thin line down the left of the landing page), halfway
+   inside the margin. On phones the text sits 8 px from it instead of 16 px, because the phone
+   margin shrinks from 24 px to the skill's 16 px.
+8. **Printing does not change.** The printed resume already ignores page widths; it stays as it is.
+9. **Fonts, sizes and colours do not change.** Only where content stops changes.
+10. **The case-study bodies stay one reading column** on the left margin. On a very wide screen
+    there is empty space to their right; filling it (side notes, two columns) would be a new
+    design, not a width change, so it is out of scope.
 
 ## Features
 
-One block per feature. Approving this spec approves how you will test it.
+### F-011 — Use the full screen width
 
-### F-000 — (name)
+**Why:** You want pages to use the screen's width instead of sitting in narrow centred columns;
+side margins, not width caps, should set where content stops.
 
-**Why:** (One or two lines: the need behind it.)
+**Use case:** A visitor on a wide screen sees the hero and every section fill the screen, inside
+even side margins, while paragraphs keep a readable line length.
 
-**Use case:** (One or two lines: who does what with it.)
+**Test script** (on the local preview: `npm run build && npm run preview` from `staging`, in a
+browser window at least 1440 px wide):
 
-**Test script:**
-
-1. Do: (what you do) → Expect: (what you should see)
-2. Do: (what you do) → Expect: (what you should see)
-3. (only when a result may surprise you: Do: … → Expect: … by design: why; delete it otherwise)
-4. (only when it needs hardware you can't reach before sign-off: Do: … → Expect: …
-   `unverified: <reason>`; the sign-off PR lists it)
-
-(A step whose result is right but may surprise you says why, in the step: "→ Expect: a new code
-arrives (by design: the app never says whether an account exists)".)
-
-(A step that checks what a started session receives first, such as its first message, is checked in
-QA on the session's seed file when the QA copy cannot open sessions; you still check it here.)
-
-(A destructive or optional step, such as removing the phone's screen lock, goes in their own feature
-block with its own script, so you can skip it on purpose.)
-
-(With the `no-owner-test` override, replace the test script with **What to expect now:** a list of
-what behaves differently and where to see it, one line each, with nothing to run.)
+1. Do: Open `/` → Expect: the site name in the header, the hero headline and every section
+   heading start the same short distance (about 32 px) from the window's left edge; the header
+   links end about 32 px from the right edge. No wide empty bands on either side.
+2. Do: Look at the hero → Expect: the headline runs across the width in lines of about equal
+   length; the drawing beside it sits near the right margin; the paragraph under the headline
+   wraps at a comfortable reading length (about 65 to 75 characters a line).
+3. Do: Scroll to "What I do" → Expect: the cards spread across the full width in three or more
+   columns; each card's description wraps at reading length.
+4. Do: Scroll to "Selected work", "How I build", "About" and the closing call to action → Expect:
+   each section's heading starts at the same left margin; paragraphs keep their reading length.
+5. Do: Open `/work/etp/`, then `/resume/` → Expect: the title starts at the same left margin as on
+   `/`; the ETP architecture module uses the wider page; body paragraphs keep their reading length
+   and line up with the title (by design: case-study text stays one reading column, so on a very
+   wide screen there is empty space to its right).
+6. Do: Make the window 320 px wide (browser developer tools, device toolbar, width 320) and open
+   `/`, `/work/etp/` and `/resume/` → Expect: no page scrolls sideways, and the margins are about
+   16 px (this is #46).
+7. Do: Open `/resume/` and use the browser's print preview → Expect: it looks as it did before
+   this phase.
 
 ## UX outline
 
-(Screens or steps in plain words, one short line each. Delete this section when nothing on screen
-changes.)
+1. Every page: the header, the main content and the footer reach from margin to margin.
+2. Landing: hero headline wide, drawing at the right; cards in as many columns as fit; the thread
+   unchanged.
+3. Case studies, "How I build", resume, not-found page: title and lead modules use the width;
+   paragraphs stay at reading width on the left margin.
 
-**QA seeds:** (the records each changed screen needs to look filled in the QA environment, such as
-"3 audit lines, a paused project, a held decision"; or "none")
-
-## Data sources
-
-Delete this section when the phase builds every figure it shows. Otherwise one row per figure, list
-or badge the screens show from data the API already serves.
-
-| Figure | Endpoint and field | Checked in |
-|---|---|---|
-| (a count, a list, a badge) | `GET /api/v1/(path)` → `(field)` | `doc/openapi.yaml` line N, or (handler file:line) |
-
-## Contract
-
-Delete this section when the phase does not change the API.
-
-| Method and path | What it does | Errors |
-|---|---|---|
-| `POST /api/v1/(path)` | (one line) | 401, 403, 422 |
-
-[diagram](diagrams/(name).mmd)
-
-A breaking change goes in Questions for the owner, with its impact.
+**QA seeds:** none (a static site; every page is built from the content already in the repo).
 
 ## Infrastructure
 
 [Infrastructure](../../doc/infra.mmd)
 
-Added or changed in this phase: (each part, one line), or "no change".
-
-(`doc/infra.mmd` is the project's one diagram of its runtime parts. No file yet → draft it from
-`.pal-harness/templates/infra.mmd`. Names and kinds only, like "API on Cloud Run" or "MySQL"; never
-project ids, hostnames, client ids, keys or URLs.)
-
-## Trust boundaries
-
-Delete this section when no code runs as another account or elevated, and nothing reads a file,
-config, environment, pipe or registry value that another account or a less-trusted process can write.
-
-| Input | Who can write it | Who reads or runs it, as which account | Session or desktop | What stops misuse | What it does not stop |
-|---|---|---|---|---|---|
-| (a file, config, environment, pipe or registry value) | (account or process) | (process, account) | (your desktop, session 0, a hidden desktop) | (an ACL, a check in code and its test) | (what is left open) |
-
-Processes that run as another account or elevated, one line each: who starts it, which binary (and
-who can write that path), and where its environment comes from.
+Added or changed in this phase: no change.
 
 ## Out of scope
 
-- (Something a reader might expect, and is not in this phase.)
+- New layouts for wide screens: side notes, two-column case studies, a wider type scale.
+- Centring the reading column (you asked for margins, not centred columns).
+- The other approved cards, F-012 (WhatsApp and LinkedIn contact) and F-014 (the Ellovia brand):
+  each runs as its own card after this one.
+- Changing the font sizes, colours or the 38rem reading width itself.
 
 ## Appendix
 
 <details>
 <summary>Detail for those who want it</summary>
 
-(Edge cases, data shapes, alternatives considered.)
+**Where the limits are today** (all removed or replaced):
 
-(A rule that follows another feature's rule or a decision, such as a relay of its cases, lists
-every case of the original rule, taken from that rule's own list (its spec, the decision or its
-code), each with its wording. It ends with `cases: N of N`. A case left out on purpose stays listed
-with `not covered: <why>`.)
+| Place | Today | After |
+|---|---|---|
+| `tokens.css` | `--w-page: 68rem`, `--w-hero: 46rem` | deleted; `--gutter` added (1rem, 1.5rem from 40rem, 2rem from 64rem) |
+| `global.css` `.page` | `max-width: 68rem`, 24 px side padding | no max width; side padding `--gutter` |
+| `Hero.astro` | 46rem, then 68rem from 60rem; text 46rem | no cap; text column takes the free width |
+| `ProseLayout.astro` `.head` | 46rem | no cap |
+| `resume.astro` `.resume` | 46rem (screen only) | no cap |
+| `ServiceList.astro` | columns at least 19rem | at least `min(19rem, 100%)` (#46) |
+| `.prose`, hero lede, card tagline, scrolly step, closing CTA, 404 | 38rem each, in six places | one rule: every paragraph at most 38rem |
+
+**The margin values come from the ui-ux-pro-max skill** (its responsive padding rule: 16, 24 and
+32 px, at the 640 px and 1024 px steps). The same skill also suggests an 80rem cap on page width;
+that part is not used, because decision 7 replaces caps with margins.
+
+**Reading width.** 38rem in Source Serif 4 at the base size is about 65 to 75 characters a line,
+which is the skill's line-length rule. It is kept as the one width limit, on paragraphs only.
+
+**Even headline lines** use the CSS `text-wrap: balance` rule. A browser without it wraps as today;
+nothing breaks.
+
+**Checks.** The built CSS is checked (as `npm run verify:css` does) so that the page frame has no
+maximum width and paragraphs keep the reading width; the existing Lighthouse (95 or more) and link
+checks run as usual.
 
 </details>
