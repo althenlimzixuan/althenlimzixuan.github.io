@@ -77,3 +77,7 @@ Report check (pal-review-tests): minor, 2 citation nits in summary.md, fixed. Re
 ## 2026-11-29 22:32 — Sign-off PR opened
 
 Code PR #45 merged into dev (merge commit 55fdc97) after CI green and the merge guard. Sign-off PR #47 (dev to staging) opened; waiting for the owner.
+
+## 2026-11-29 22:37 — Signed off, ready for the owner test
+
+Owner merged sign-off PR #47 (merge commit acadccc). Single-repo: no component promotions; no qa_command. Stage staging-test, env local: origin/staging code equals the final code commit 9cfdd8a (no diff in src, public, scripts, config or packages), so the preview built from 9cfdd8a at http://localhost:4329/ serves staging. Pre-flight: preview answers 200 on /work/ellovia-vault/; free memory 3.6 GiB; no API, Docker, accounts or phones in this project.
