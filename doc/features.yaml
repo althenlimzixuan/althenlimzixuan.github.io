@@ -116,7 +116,7 @@
   label: need
   why: A prospect who can open the real product, its website or its Play Store page trusts the case study more than one who can only read about it.
   use_case: A prospect on the site follows a link to the Ellovia Trip or Ellovia Vault website or Play Store page.
-  status: todo
+  status: recommended
   phase: ""
   test_script: []
   results: []
@@ -125,9 +125,16 @@
   label: need
   why: The owner wants pages to use the screen's width instead of sitting in narrow centred columns; side margins, not width caps, should set where content stops.
   use_case: A visitor on a wide screen sees the hero and every section fill the screen, inside even side margins, while paragraphs keep a readable line length.
-  status: picked
-  phase: ""
-  test_script: []
+  status: code-review
+  phase: "003"
+  test_script:
+    - {step: 1, do: "Open / in a browser window at least 1440 px wide.", expect: "The site name in the header, the hero headline and every section heading start the same short distance (about 32 px) from the window's left edge; the header links end about 32 px from the right edge. No wide empty bands on either side."}
+    - {step: 2, do: "Look at the hero.", expect: "The headline runs across the width in lines of about equal length; the drawing beside it sits near the right margin; the paragraph under the headline wraps at a comfortable reading length (about 65 to 75 characters a line)."}
+    - {step: 3, do: "Scroll to \"What I do\".", expect: "The cards spread across the full width in three or more columns; each card's description wraps at reading length."}
+    - {step: 4, do: "Scroll to \"Selected work\", \"How I build\", \"About\" and the closing call to action.", expect: "Each section's heading starts at the same left margin; the closing heading is no longer held in a narrow box; paragraphs keep their reading length."}
+    - {step: 5, do: "Open /work/etp/, then /resume/, then a page that does not exist (/nope/).", expect: "The title starts at the same left margin as on /; the ETP architecture module uses the wider page; body paragraphs keep their reading length and line up with the title (by design: case-study text stays one reading column, so on a very wide screen there is empty space to its right)."}
+    - {step: 6, do: "Make the window 320 px wide (browser developer tools, device toolbar, width 320) and open /, /work/etp/ and /resume/.", expect: "No page scrolls sideways, and the margins are about 16 px (this is #46)."}
+    - {step: 7, do: "Open /resume/ and use the browser's print preview.", expect: "It looks as it did before this phase."}
   results: []
 - id: F-012
   name: WhatsApp and LinkedIn contact
@@ -143,7 +150,7 @@
   label: need
   why: Ellovia Vault is the second Ellovia product and the site shows only ETP; a second case study is proof the owner ships more than one product.
   use_case: A prospect opens the Ellovia Vault case study and reads how it was built, with no live link until its store listing is public.
-  status: code-review
+  status: passed
   phase: "002"
   test_script:
     - {step: 1, do: "Open / and scroll to Selected work.", expect: "The ETP card, then a smaller Ellovia Vault card with its tagline, \"Internal testing\", and \"Read the case study →\"."}
@@ -156,7 +163,17 @@
     - {step: 8, do: "Press Ctrl+F on the Vault page and search \"Family Password\".", expect: "No match (by design: the product's first name carried the family surname)."}
     - {step: 9, do: "Open /resume/ and read Selected work.", expect: "Ellovia Vault appears under ETP, with \"Read the case study →\" opening /work/ellovia-vault/."}
     - {step: 10, do: "Open /work/etp/.", expect: "The ETP case study is unchanged, architecture walkthrough included."}
-  results: []
+  results:
+    - {date: "2026-11-29", env: local, step: 1, result: pass, note: "", issue: ""}
+    - {date: "2026-11-29", env: local, step: 2, result: pass, note: "owner passed all 10 steps together: pass all", issue: ""}
+    - {date: "2026-11-29", env: local, step: 3, result: pass, note: "owner passed all 10 steps together: pass all", issue: ""}
+    - {date: "2026-11-29", env: local, step: 4, result: pass, note: "owner passed all 10 steps together: pass all", issue: ""}
+    - {date: "2026-11-29", env: local, step: 5, result: pass, note: "owner passed all 10 steps together: pass all", issue: ""}
+    - {date: "2026-11-29", env: local, step: 6, result: pass, note: "owner passed all 10 steps together: pass all", issue: ""}
+    - {date: "2026-11-29", env: local, step: 7, result: pass, note: "owner passed all 10 steps together: pass all", issue: ""}
+    - {date: "2026-11-29", env: local, step: 8, result: pass, note: "owner passed all 10 steps together: pass all", issue: ""}
+    - {date: "2026-11-29", env: local, step: 9, result: pass, note: "owner passed all 10 steps together: pass all", issue: ""}
+    - {date: "2026-11-29", env: local, step: 10, result: pass, note: "owner passed all 10 steps together: pass all", issue: ""}
 - id: F-014
   name: Mention the Ellovia brand
   label: need

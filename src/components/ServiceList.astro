@@ -36,7 +36,10 @@ const services = (await getCollection('services')).sort(
   .grid {
     display: grid;
     gap: var(--s-12);
-    grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+    /* min(…, 100%): on a 320 px phone a 19rem column is wider than the
+       space between the margins, so it may shrink rather than push the page
+       sideways (#46). */
+    grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
     list-style: none;
     padding: 0;
   }
