@@ -73,3 +73,7 @@ Review rounds 2 and 3, and the reports.
 ## 2026-11-29 22:27 — Reports checked, merging code PR
 
 Report check (pal-review-tests): minor, 2 citation nits in summary.md, fixed. Reports pass. Code PR #45 updated with the review table; merging it, then the sign-off PR. Stage signoff.
+
+## 2026-11-29 22:32 — Sign-off PR opened
+
+Code PR #45 merged into dev (merge commit 55fdc97) after CI green and the merge guard. Sign-off PR #47 (dev to staging) opened; waiting for the owner.
