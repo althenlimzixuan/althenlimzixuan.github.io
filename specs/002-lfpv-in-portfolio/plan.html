@@ -29,7 +29,7 @@ img{max-width:100%}
 <body>
 <h1>002 — Ellovia Vault on the portfolio: plan</h1>
 <ul>
-<li><strong>Status:</strong> Draft</li>
+<li><strong>Status:</strong> Auto-approved (2026-11-29) — no plan stop</li>
 <li><strong>Spec:</strong> <code>spec.md</code> (approved on 2026-11-29)</li>
 </ul>
 <blockquote>
@@ -53,7 +53,7 @@ Selected work and to the pages Lighthouse scores, and check every fact on it wit
 <li>The case study's wording is written in the build, inside fixed limits: the section headings,
 the card's facts and the phrases the test requires are fixed here; every sentence must trace to
 a row of the spec's Appendix A, and the phrases in the test's &quot;must not appear&quot; list (the
-product's first name, a store or website link, &quot;released&quot;, Django) are checked.</li>
+product's first name, a store or website link, &quot;released&quot;, &quot;Django&quot;) are checked.</li>
 <li>The landing page's &quot;pick the lead project&quot; rule moves out of the card into a small helper with
 its own tests, so the second card and the ETP card read the same rule.</li>
 </ul>
@@ -90,12 +90,12 @@ skip and CI's scores are compared with the last <code>dev</code> run. The new pa
 <tr>
 <td><code>tests/facts.test.ts</code>, the <code>absent</code> phrases of <code>vault_facts.json</code> (Task 1)</td>
 <td>Checked with Grep before the review: no <code>absent</code> phrase is in <code>src/pages/resume.astro</code> today, and <code>ellovia-vault.mdx</code> does not exist yet, so there is no false hit</td>
-<td>The planted sample is Task 1 Step 2's run: the missing <code>.mdx</code> makes every phrase for it fail; and during the build, one <code>absent</code> phrase (<code>Family Password Vault</code>) is typed into the new <code>.mdx</code>, the test fails naming it, and the line is removed</td>
+<td>Task 1 step 2's run fails on the missing <code>.mdx</code>; and in step 4, one <code>absent</code> phrase (<code>Family Password Vault</code>) is typed into the new <code>.mdx</code>, the test fails naming it, and the line is removed</td>
 </tr>
 <tr>
 <td><code>tests/facts.test.ts</code>, <code>landing_selected_work.json</code> (Task 2)</td>
-<td>Its <code>absent</code> phrase (the inline sort in <code>FeaturedProject.astro</code>) is in today's file, a real hit: it is the logic Task 2 moves out</td>
-<td>Today's file is the bad sample: Step 2's failing run, before the edit</td>
+<td>Its <code>absent</code> phrase (the inline sort) is at <code>FeaturedProject.astro:12</code> today, a real hit: it is the logic Task 2 moves out</td>
+<td>Today's file is the bad sample: Task 2 step 2's failing run, before the edit</td>
 </tr>
 </tbody>
 </table>
@@ -110,33 +110,37 @@ the new or changed files (spec, Calls I made 2).</li>
 <li>No link to anything Vault-related: <code>liveUrl: null</code>, <code>livePubliclyBrowsable: false</code>; no store,
 website, repo or demo URL (Calls I made 3).</li>
 <li>Every sentence traces to a row of the spec's Appendix A; nothing in Appendix B appears (Calls I
-made 1 and 10).</li>
-<li>Security claims name what enforces them (encryption on the phone) and sit beside their limit (a
-server that is itself taken over) (Calls I made 5).</li>
-<li>The keyboard fix (#37) is &quot;built&quot;, never &quot;released&quot; (Calls I made 6).</li>
+made 1 and 10). Django is not named on the page (Calls I made 7: admin is not claimed).</li>
+<li>Security claims name what enforces them (encryption on the phone) and sit in the same sentence as
+their limit (a server that is itself taken over) (Calls I made 5).</li>
+<li>The keyboard fix (#37) is &quot;built&quot;, never &quot;released&quot;; &quot;unreleased&quot; is barred too, since the test
+matches substrings (Calls I made 6).</li>
 <li>Prose: no <code>font-style: italic</code>, no new fonts, no new script; arrows only in mono contexts
 (<code>CLAUDE.md</code>, Typography).</li>
 </ul>
 <h2>Review focus</h2>
 <ol>
 <li><strong>A phone-width landing page.</strong> The compact Vault card must wrap inside the 400 px screen with
-no sideways scroll. Task 2 Step 5 looks at it at 400 px and at desktop width.</li>
+no sideways scroll. Task 2 step 5 looks at it at 400 px and at desktop width.</li>
 <li><strong>A featured project with no &quot;State&quot; figure.</strong> The compact card must leave the state line out,
 not print an empty one. Task 2's fixture case <code>metricValue returns null when the label is missing</code>.</li>
 <li><strong>Two projects with the same order.</strong> The lead must still be one project, chosen the same way
-every build. Task 2's fixture case <code>ties on order keep collection order</code>.</li>
+every build. Ties are broken by <code>id</code>; Task 2's fixture case <code>ties on order are broken by id</code>.</li>
 <li><strong>Printing the resume.</strong> The new Selected work entry must print like ETP's (no screen-only
-class). Task 1 Step 4 checks the print preview once.</li>
+class). Task 1 step 5 checks the print preview once.</li>
 <li><strong>The &quot;never released&quot; wording drifting in later.</strong> Task 1's <code>absent</code> list holds <code>released</code> for
 the Vault case study, so a later edit cannot add it unnoticed.</li>
 </ol>
 <hr>
 <h2>Tasks</h2>
+<p>Each task runs these steps: 1 write the fixture and the failing test; 2 run it and record RED;
+3 write the code; 4 run Prove it; 5 the look; 6 commit.</p>
 <h3>Task 1 — The Ellovia Vault case study and its resume entry</h3>
 <ul>
 <li><strong>Repo and files:</strong> <code>althenlimzixuan.github.io</code>. Create <code>src/content/projects/ellovia-vault.mdx</code>,
 <code>tests/unit_test/vault_facts.json</code>. Change <code>tests/facts.test.ts</code> (run every facts fixture, not
-only ETP's), <code>src/pages/resume.astro</code> (Selected work), <code>.lighthouserc.json</code> (add
+only ETP's; it keeps using <code>loadFixture</code> and <code>readRepoFile</code> from <code>tests/helpers/loadFixture.ts</code>),
+<code>src/pages/resume.astro</code> (Selected work), <code>.lighthouserc.json</code> (add
 <code>http://localhost/work/ellovia-vault/</code>).</li>
 <li><strong>Test first:</strong> <code>tests/facts.test.ts</code> with fixture <code>tests/unit_test/vault_facts.json</code>, same shape
 as <code>etp_facts.json</code> (<code>{description, input: {}, expected: {present: [{file, text}], absent: [{file, text}]}}</code>).
@@ -151,15 +155,16 @@ failing test names from <code>npx vitest run tests/facts.test.ts</code>, which n
 <code>value: API, Android app</code>, <code>value: &quot;14&quot;</code>, <code>value: On the device</code>, <code>value: Internal testing</code>,
 <code>- PostgreSQL</code>, <code>- Cloud SQL</code>, <code>- libsodium</code>, <code>- Terraform</code>, <code>- Expo</code>, <code>## The problem</code>,
 <code>## What I built</code>, <code>## Decision 1</code>, <code>## Decision 2</code>, <code>## Decision 3</code>, <code>## Decision 4</code>,
-<code>## Honest limitations</code>, <code>encrypted on the phone</code>, <code>names included</code>, <code>taken over</code>,
-<code>no master password</code>, <code>72-hour</code>, <code>stays above the keyboard</code>, <code>Notify</code>, <code>Android only</code>,
-<code>independent security review</code>, <code>trusted contacts</code>, <code>redesign is under way</code>,
-<code>small group of family testers</code>, <code>not public yet</code>.</li>
+<code>## Honest limitations</code>,
+<code>The server holds only ciphertext because every entry is encrypted on the phone, names included; this does not hold against a server that is itself taken over and hands out fake keys.</code>,
+<code>no master password</code>, <code>followed by a 72-hour security hold</code>, <code>Operator recovery is planned, not built</code>,
+<code>stays above the keyboard</code>, <code>Notify</code>, <code>Android only</code>, <code>independent security review</code>,
+<code>trusted contacts</code>, <code>redesign is under way</code>, <code>small group of family testers</code>, <code>not public yet</code>.</li>
 <li><code>present</code> in <code>src/pages/resume.astro</code>: <code>&lt;h3&gt;Ellovia Vault&lt;/h3&gt;</code>, <code>href=&quot;/work/ellovia-vault/&quot;</code>,
 <code>href=&quot;/work/etp/&quot;</code>. In <code>.lighthouserc.json</code>: <code>http://localhost/work/ellovia-vault/</code>.</li>
-<li><code>absent</code> in <code>ellovia-vault.mdx</code>: <code>Family Password</code>, <code>Lim Family</code>, <code>- Django</code>,
-<code>play.google.com</code>, <code>ellovia-vault.com</code>, <code>github.com</code>, <code>released</code>, <code>US$</code>. In <code>resume.astro</code>:
-<code>Family Password</code>, <code>Lim Family</code>.</li>
+<li><code>absent</code> in <code>ellovia-vault.mdx</code>: <code>Family Password</code>, <code>Lim Family</code>, <code>Django</code>,
+<code>play.google.com</code>, <code>ellovia-vault.com</code>, <code>github.com</code>, <code>released</code>, <code>US$</code>, <code>read-only</code>. In
+<code>resume.astro</code>: <code>Family Password</code>, <code>Lim Family</code>.</li>
 </ul>
 </li>
 <li><strong>Code:</strong>
@@ -172,15 +177,17 @@ this order: Surfaces shipped <code>API, Android app</code>, Delivery phases <cod
 <code>## What I built</code> (the API and the Android app; one short paragraph naming what shipped:
 passkey sign-in, shared vaults with roles, offline reading, approving a new phone from the old
 one, over-the-air updates, Notify a member, and that on a small phone the field you type in
-and its button stays above the keyboard, framed for parents not confident with tech; the
-Django admin chosen but not hosted); <code>## Decision 1 — the server holds only ciphertext</code>;
-<code>## Decision 2 — no master password</code>; <code>## Decision 3 — recovery without a back door</code>;
-<code>## Decision 4 — built for the helper on the call</code>; <code>## What it looks like</code> with the same
-<code>&lt;div class=&quot;note&quot;&gt;</code> as ETP (no public demo: internal testing on Google Play with a small group
-of family testers, not public yet); <code>## Honest limitations</code> (Android only; not public yet; no
-independent security review of the encryption yet; does not hold against a server that is
-itself taken over and hands out fake keys; recovery through trusted contacts not built; offline
-is read-only; a redesign is under way, so the screens will change).</li>
+and its button stays above the keyboard, framed for parents not confident with tech; no admin
+is named); <code>## Decision 1 — the server holds only ciphertext</code>, holding the fixed sentence above;
+<code>## Decision 2 — no master password</code>; <code>## Decision 3 — recovery without the operator</code> (three
+routes today: the passkey backup, approving from the old phone, the recovery code followed by a
+72-hour security hold and a &quot;This wasn't me&quot; report; the sentence
+<code>Operator recovery is planned, not built</code>); <code>## Decision 4 — built for the helper on the call</code>;
+<code>## What it looks like</code> with the same <code>&lt;div class=&quot;note&quot;&gt;</code> as ETP (no public demo: internal
+testing on Google Play with a small group of family testers, not public yet);
+<code>## Honest limitations</code> (Android only; not public yet; no independent security review of the
+encryption yet; the taken-over-server limit again in one line; recovery through trusted
+contacts not built; a redesign is under way, so the screens will change).</li>
 <li><code>resume.astro</code>: a second entry under ETP's, <code>&lt;h3&gt;Ellovia Vault&lt;/h3&gt;</code>, one <code>.prose</code> paragraph
 (family password manager; sole engineer across the API, the Android app and the
 infrastructure; encrypted on the phone so the server holds only ciphertext; passkeys, no master
@@ -191,46 +198,58 @@ password; 14 delivery phases; internal testing), then <code>&lt;p&gt;&lt;a href=
 <li><strong>Prove it:</strong> <code>npx vitest run tests/facts.test.ts</code> passes; <code>npm test</code> passes; <code>npm run check</code>
 exits 0; <code>npm run build</code> exits 0 and writes <code>dist/work/ellovia-vault/index.html</code>;
 <code>npm run verify:css</code> exits 0. The project has no lint script; <code>astro check</code> is its lint
-(as phase 001).</li>
-<li><strong>Step 4 look:</strong> <code>npm run preview</code>, open <code>/work/ellovia-vault/</code> and <code>/resume/</code> once at desktop and
-400 px width, and the resume's print preview once: nothing clipped, the new entry prints.</li>
+(as phase 001). The planted-sample run of the gate table happens here.</li>
+<li><strong>Look (step 5):</strong> <code>npm run preview</code>, open <code>/work/ellovia-vault/</code> and <code>/resume/</code> once at desktop
+and 400 px width, and the resume's print preview once: nothing clipped, the new entry prints.</li>
 <li><strong>Commit:</strong> <code>Add the Ellovia Vault case study and its resume entry</code></li>
 </ul>
 <h3>Task 2 — Vault on the landing page, under the ETP card</h3>
 <ul>
-<li><strong>Repo and files:</strong> <code>althenlimzixuan.github.io</code>. Create <code>src/lib/featured.ts</code>,
-<code>tests/featured.test.ts</code>, <code>tests/unit_test/featured_split.json</code>,
-<code>tests/unit_test/landing_selected_work.json</code>. Change <code>src/components/FeaturedProject.astro</code>,
-<code>tests/facts.test.ts</code> (add the new fixture to its list), <code>CLAUDE.md</code> (Content model row for
-<code>projects</code>: &quot;landing feature&quot; becomes &quot;landing: the lead card and a compact card per other
-featured project&quot;).</li>
+<li><strong>Repo and files:</strong> <code>althenlimzixuan.github.io</code>. Create <code>src/lib/featured.ts</code> (a new folder:
+this is logic, not data, so it does not belong in <code>src/data/</code>; it imports nothing from Astro so
+Vitest can load it, like <code>src/content/schemas.ts</code>), <code>tests/featured.test.ts</code>,
+<code>tests/unit_test/featured_split.json</code>, <code>tests/unit_test/landing_selected_work.json</code>. Change
+<code>src/components/FeaturedProject.astro</code>, <code>tests/facts.test.ts</code> (add the new fixture to its list),
+<code>CLAUDE.md</code> (Content model row for <code>projects</code>: &quot;landing feature&quot; becomes &quot;landing: the lead card
+and a compact card per other featured project&quot;). Tests load fixtures with <code>loadFixture</code> from
+<code>tests/helpers/loadFixture.ts</code>.</li>
 <li><strong>Test first:</strong>
 <ul>
-<li><code>tests/featured.test.ts</code> with fixture <code>tests/unit_test/featured_split.json</code>: a list of cases
-<code>{description, input: {entries: [{id, data: {featured, order, metrics}}]}, expected}</code>, run with
-<code>it.each</code>. Cases: <code>the lead is the featured entry with the lowest order</code> (etp order 1, vault
-order 2 → lead <code>etp</code>, others <code>[vault]</code>); <code>entries not featured are left out</code>; <code>others are sorted by order</code>; <code>ties on order keep collection order</code>; <code>no featured entry throws</code> (expected message:
-<code>No featured project found. At least one entry in src/content/projects must set featured: true.</code>);
-<code>metricValue finds a metric by its label</code> (<code>State</code> → <code>Internal testing</code>); <code>metricValue returns null when the label is missing</code>.</li>
+<li><code>tests/featured.test.ts</code> with fixture <code>tests/unit_test/featured_split.json</code>:
+<code>{description, cases: [...]}</code>, each case <code>{name, kind, input, expected}</code>, run with <code>it.each</code>
+per kind:
+<ul>
+<li><code>kind: &quot;split&quot;</code>, <code>input: {entries: [{id, data: {featured, order, metrics}}]}</code>,
+<code>expected: {lead: &quot;&lt;id&gt;&quot;, others: [&quot;&lt;id&gt;&quot;]}</code> or <code>expected: {throws: &quot;&lt;message&gt;&quot;}</code>. Cases:
+<code>the lead is the featured entry with the lowest order</code> (etp order 1, vault order 2 → lead
+<code>etp</code>, others <code>[ellovia-vault]</code>); <code>entries not featured are left out</code>; <code>others are sorted by order</code>; <code>ties on order are broken by id</code>; <code>no featured entry throws</code> (message:
+<code>No featured project found. At least one entry in src/content/projects must set featured: true.</code>).</li>
+<li><code>kind: &quot;metric&quot;</code>, <code>input: {metrics: [{label, value}], label}</code>, <code>expected: {value}</code> (a string
+or <code>null</code>). Cases: <code>metricValue finds a metric by its label</code> (<code>State</code> → <code>Internal testing</code>);
+<code>metricValue returns null when the label is missing</code>.</li>
+</ul>
+</li>
 <li><code>tests/unit_test/landing_selected_work.json</code>, run by <code>facts.test.ts</code>, guards what the landing
 card shows today and adds the new part. <code>present</code> in <code>src/components/FeaturedProject.astro</code>:
-<code>id=&quot;work-heading&quot;&gt;Selected work</code>, <code>class=&quot;metrics&quot;</code>, <code>class=&quot;role&quot;</code>, <code>class=&quot;stack&quot;</code>,
-<code>Read the case study →</code>, <code>splitFeatured(</code>, <code>metricValue(</code>, <code>class=&quot;others&quot;</code>. <code>absent</code>:
+<code>id=&quot;work-heading&quot;&gt;Selected work</code>, <code>href={`/work/${id}/`}</code>, <code>class=&quot;tagline&quot;</code>,
+<code>class=&quot;metrics&quot;</code>, <code>class=&quot;role&quot;</code>, <code>class=&quot;stack&quot;</code>, <code>Read the case study →</code>,
+<code>splitFeatured(</code>, <code>metricValue(</code>, <code>class=&quot;others&quot;</code>. <code>present</code> in <code>src/pages/index.astro</code>:
+<code>&lt;FeaturedProject class=&quot;thread&quot; /&gt;</code>. <code>absent</code> in <code>FeaturedProject.astro</code>:
 <code>.sort((a, b) =&gt; a.data.order - b.data.order)[0]</code>.</li>
 <li>RED evidence: the failing test names from <code>npx vitest run tests/featured.test.ts tests/facts.test.ts</code>
 (the module is missing; the <code>splitFeatured(</code>, <code>metricValue(</code>, <code>class=&quot;others&quot;</code> and absent-sort
 phrases fail).</li>
 </ul>
 </li>
-<li><strong>Guard tests:</strong> the first five <code>present</code> phrases of <code>landing_selected_work.json</code> pass on today's
-file: they pin the ETP card's heading, figures, role line, stack and link. Mutation run: delete
-<code>class=&quot;stack&quot;</code> from the card, see that test fail, restore.</li>
+<li><strong>Guard tests:</strong> the first seven <code>present</code> phrases for <code>FeaturedProject.astro</code> and the
+<code>index.astro</code> phrase pass on today's files: they pin the heading, the linked title, tagline,
+figures, role line, stack, link and the card's place on <code>/</code> with its <code>.thread</code>. Mutation run:
+delete <code>class=&quot;stack&quot;</code> from the card, see that test fail, restore.</li>
 <li><strong>Code:</strong>
 <ul>
-<li><code>src/lib/featured.ts</code>: <code>splitFeatured&lt;T extends {data: {featured: boolean; order: number}}&gt;(entries: T[]): {lead: T; others: T[]}</code>
-(filter featured, stable sort by <code>order</code>, first is the lead; throws the message above when
-none); <code>metricValue(metrics: {label: string; value: string}[], label: string): string | null</code>.
-No Astro import, so Vitest can load it.</li>
+<li><code>src/lib/featured.ts</code>: <code>splitFeatured&lt;T extends {id: string; data: {featured: boolean; order: number}}&gt;(entries: T[]): {lead: T; others: T[]}</code>
+(filter featured, sort by <code>order</code> then <code>id</code>, first is the lead; throws the message above when
+none); <code>metricValue(metrics: {label: string; value: string}[], label: string): string | null</code>.</li>
 <li><code>FeaturedProject.astro</code>: get the lead and others from <code>splitFeatured(await getCollection('projects'))</code>;
 the ETP card unchanged; after it, when <code>others</code> is not empty, a <code>&lt;ul class=&quot;others&quot;&gt;</code> with one
 <code>&lt;li&gt;</code> per project: <code>h3</code> with the title linked to <code>/work/&lt;id&gt;/</code>, the tagline, the State value
@@ -239,15 +258,18 @@ the existing tokens; the compact card has the same border and radius as the lead
 padding; no metrics grid, no stack chips.</li>
 </ul>
 </li>
+<li><strong>Values from data:</strong> link: collection entry <code>id</code> (string slug, <code>ellovia-vault</code>) → <code>/work/&lt;id&gt;/</code>;
+title: <code>data.title</code> and tagline: <code>data.tagline</code> (<code>projectSchema</code> in <code>src/content/schemas.ts</code>,
+non-empty strings); State: <code>data.metrics[]</code> entry whose <code>label</code> is <code>State</code>, its <code>value</code> (string),
+or <code>null</code> when missing, in which case the line is left out.</li>
 <li><strong>Existing behaviour:</strong> the Selected work heading, the ETP card's linked title, tagline, metrics
-grid, role and period line, stack chips and &quot;Read the case study →&quot; link
-(<code>landing_selected_work.json</code>, present 1 to 5); the build error when no project is featured
-(<code>featured.test.ts</code>, <code>no featured entry throws</code>); the card's place on <code>/</code> and its <code>.thread</code>
-(unchanged <code>index.astro</code>).</li>
+grid, role and period line, stack chips and &quot;Read the case study →&quot; link, and the card's place on
+<code>/</code> with its <code>.thread</code> (<code>landing_selected_work.json</code>, the guard phrases above); the build error
+when no project is featured (<code>featured.test.ts</code>, <code>no featured entry throws</code>).</li>
 <li><strong>Prove it:</strong> <code>npx vitest run tests/featured.test.ts tests/facts.test.ts</code> passes; <code>npm test</code>
 passes; <code>npm run check</code> exits 0; <code>npm run build</code> exits 0; <code>npm run verify:css</code> exits 0.</li>
-<li><strong>Step 5 look:</strong> <code>npm run preview</code>, open <code>/</code> once at desktop and 400 px width: the Vault card sits
-under the ETP card, wraps with no sideways scroll, and its link opens <code>/work/ellovia-vault/</code>.</li>
+<li><strong>Look (step 5):</strong> <code>npm run preview</code>, open <code>/</code> once at desktop and 400 px width: the Vault card
+sits under the ETP card, wraps with no sideways scroll, and its link opens <code>/work/ellovia-vault/</code>.</li>
 <li><strong>Commit:</strong> <code>Show Ellovia Vault under the ETP card on the landing page</code></li>
 </ul>
 <h2>Coverage</h2>
@@ -285,5 +307,13 @@ under the ETP card, wraps with no sideways scroll, and its link opens <code>/wor
 </tr>
 </tbody>
 </table>
+<h2>Review rounds</h2>
+<ul>
+<li>Round 1 (<code>reviews/pal-review-plan-2026-11-29-2200.md</code>): 1 major, 8 minor, all fixed. The major
+(two guard items with no test) did not change what gets built. Decision 3's heading reads
+&quot;recovery without the operator&quot; instead of the spec's &quot;without a back door&quot;, which was absolute
+wording with no limit named (finding 4). &quot;Offline is read-only&quot; is left out: it had no source row
+(finding 5).</li>
+</ul>
 </body>
 </html>
