@@ -116,7 +116,7 @@
   label: need
   why: A prospect who can open the real product, its website or its Play Store page trusts the case study more than one who can only read about it.
   use_case: A prospect on the site follows a link to the Ellovia Trip or Ellovia Vault website or Play Store page.
-  status: todo
+  status: recommended
   phase: ""
   test_script: []
   results: []
