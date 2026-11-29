@@ -1,0 +1,104 @@
+{
+  "description": "the layout rules read the site's built CSS: no page width cap, the side margin on the page frame, the reading width on paragraphs, and card columns that fit a 320 px phone",
+  "cases": [
+    {
+      "name": "good build passes",
+      "input": { "css": ":root{--gutter:1rem}@media (width>=40rem){:root{--gutter:1.5rem}}@media (width>=64rem){:root{--gutter:2rem}}.page{padding-inline:var(--gutter)}main p{max-width:var(--w-prose)}" },
+      "expected": { "failures": [] }
+    },
+    {
+      "name": "a capped page fails",
+      "input": { "css": ":root{--gutter:1rem}@media (width>=40rem){:root{--gutter:1.5rem}}@media (width>=64rem){:root{--gutter:2rem}}.page{padding-inline:var(--gutter)}main p{max-width:var(--w-prose)}.page{max-width:68rem}" },
+      "expected": { "failures": ["page-capped", "wide-cap"] }
+    },
+    {
+      "name": "max-width none on the page passes, as print sets it",
+      "input": { "css": ":root{--gutter:1rem}@media (width>=40rem){:root{--gutter:1.5rem}}@media (width>=64rem){:root{--gutter:2rem}}.page{padding-inline:var(--gutter)}main p{max-width:var(--w-prose)}@media print{.page{max-width:none;padding:0}}" },
+      "expected": { "failures": [] }
+    },
+    {
+      "name": "another class with a cap is not the page",
+      "input": { "css": ":root{--gutter:1rem}@media (width>=40rem){:root{--gutter:1.5rem}}@media (width>=64rem){:root{--gutter:2rem}}.page{padding-inline:var(--gutter)}main p{max-width:var(--w-prose)}.page-x{max-width:10rem}" },
+      "expected": { "failures": [] }
+    },
+    {
+      "name": "the removed page token fails",
+      "input": { "css": ":root{--gutter:1rem}@media (width>=40rem){:root{--gutter:1.5rem}}@media (width>=64rem){:root{--gutter:2rem}}.page{padding-inline:var(--gutter)}main p{max-width:var(--w-prose)}:root{--w-page:68rem}" },
+      "expected": { "failures": ["removed-token"] }
+    },
+    {
+      "name": "the removed hero token fails",
+      "input": { "css": ":root{--gutter:1rem}@media (width>=40rem){:root{--gutter:1.5rem}}@media (width>=64rem){:root{--gutter:2rem}}.page{padding-inline:var(--gutter)}main p{max-width:var(--w-prose)}.h{max-width:var(--w-hero)}" },
+      "expected": { "failures": ["removed-token"] }
+    },
+    {
+      "name": "a page without the gutter fails",
+      "input": { "css": ":root{--gutter:1rem}@media (width>=40rem){:root{--gutter:1.5rem}}@media (width>=64rem){:root{--gutter:2rem}}.page{padding-inline:var(--s-6)}main p{max-width:var(--w-prose)}" },
+      "expected": { "failures": ["no-gutter"] }
+    },
+    {
+      "name": "a missing gutter step fails",
+      "input": { "css": ":root{--gutter:1rem}@media (width>=40rem){:root{--gutter:1.5rem}}.page{padding-inline:var(--gutter)}main p{max-width:var(--w-prose)}" },
+      "expected": { "failures": ["gutter-steps"] }
+    },
+    {
+      "name": "no paragraph reading width fails",
+      "input": { "css": ":root{--gutter:1rem}@media (width>=40rem){:root{--gutter:1.5rem}}@media (width>=64rem){:root{--gutter:2rem}}.page{padding-inline:var(--gutter)}" },
+      "expected": { "failures": ["no-paragraph-measure"] }
+    },
+    {
+      "name": "a 19rem grid minimum fails",
+      "input": { "css": ":root{--gutter:1rem}@media (width>=40rem){:root{--gutter:1.5rem}}@media (width>=64rem){:root{--gutter:2rem}}.page{padding-inline:var(--gutter)}main p{max-width:var(--w-prose)}.g{grid-template-columns:repeat(auto-fit,minmax(19rem,1fr))}" },
+      "expected": { "failures": ["grid-min-too-wide"] }
+    },
+    {
+      "name": "a 304px grid minimum fails",
+      "input": { "css": ":root{--gutter:1rem}@media (width>=40rem){:root{--gutter:1.5rem}}@media (width>=64rem){:root{--gutter:2rem}}.page{padding-inline:var(--gutter)}main p{max-width:var(--w-prose)}.g{grid-template-columns:repeat(auto-fit,minmax(304px,1fr))}" },
+      "expected": { "failures": ["grid-min-too-wide"] }
+    },
+    {
+      "name": "a shrinkable grid minimum passes",
+      "input": { "css": ":root{--gutter:1rem}@media (width>=40rem){:root{--gutter:1.5rem}}@media (width>=64rem){:root{--gutter:2rem}}.page{padding-inline:var(--gutter)}main p{max-width:var(--w-prose)}.g{grid-template-columns:repeat(auto-fit,minmax(min(19rem,100%),1fr))}" },
+      "expected": { "failures": [] }
+    },
+    {
+      "name": "a small grid minimum passes",
+      "input": { "css": ":root{--gutter:1rem}@media (width>=40rem){:root{--gutter:1.5rem}}@media (width>=64rem){:root{--gutter:2rem}}.page{padding-inline:var(--gutter)}main p{max-width:var(--w-prose)}.m{grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))}.n{grid-template-columns:repeat(auto-fit,minmax(18rem,1fr))}" },
+      "expected": { "failures": [] }
+    },
+    {
+      "name": "today's caps fail on every rule",
+      "input": { "css": ":root{--w-prose:38rem;--w-hero:46rem;--w-page:68rem}.page{max-width:var(--w-page);padding-inline:var(--s-6);margin-inline:auto}.prose{max-width:var(--w-prose)}.grid{grid-template-columns:repeat(auto-fit,minmax(19rem,1fr))}" },
+      "expected": { "failures": ["gutter-steps", "grid-min-too-wide", "no-gutter", "no-paragraph-measure", "page-capped", "removed-token"] }
+    },
+    {
+      "name": "a paragraph rule merged with prose passes",
+      "input": { "css": ":root{--gutter:1rem}@media (width>=40rem){:root{--gutter:1.5rem}}@media (width>=64rem){:root{--gutter:2rem}}.page{padding-inline:var(--gutter)}.prose,main p{max-width:var(--w-prose)}" },
+      "expected": { "failures": [] }
+    },
+    {
+      "name": "media queries in the source form pass",
+      "input": { "css": ":root{--gutter:1rem}@media (min-width:40rem){:root{--gutter:1.5rem}}@media (min-width:64rem){:root{--gutter:2rem}}.page{padding-inline:var(--gutter)}main p{max-width:var(--w-prose)}" },
+      "expected": { "failures": [] }
+    },
+    {
+      "name": "a literal wide cap fails",
+      "input": { "css": ":root{--gutter:1rem}@media (width>=40rem){:root{--gutter:1.5rem}}@media (width>=64rem){:root{--gutter:2rem}}.page{padding-inline:var(--gutter)}main p{max-width:var(--w-prose)}.hero[data-astro-cid-x]{max-width:46rem}" },
+      "expected": { "failures": ["wide-cap"] }
+    },
+    {
+      "name": "a 46rem cap in pixels fails",
+      "input": { "css": ":root{--gutter:1rem}@media (width>=40rem){:root{--gutter:1.5rem}}@media (width>=64rem){:root{--gutter:2rem}}.page{padding-inline:var(--gutter)}main p{max-width:var(--w-prose)}.h{max-inline-size:736px}" },
+      "expected": { "failures": ["wide-cap"] }
+    },
+    {
+      "name": "small and relative caps pass",
+      "input": { "css": ":root{--gutter:1rem}@media (width>=40rem){:root{--gutter:1.5rem}}@media (width>=64rem){:root{--gutter:2rem}}.page{padding-inline:var(--gutter)}main p{max-width:var(--w-prose)}.d{max-inline-size:20rem}.i{max-width:100%}" },
+      "expected": { "failures": [] }
+    }
+  ],
+  "styleBlocks": {
+    "input": { "html": "<head><style>.a{color:red}</style></head><body><p>text</p><style data-x=\"1\">.b{max-width:var(--w-hero)}</style></body>" },
+    "expected": { "css": [".a{color:red}", ".b{max-width:var(--w-hero)}"] }
+  }
+}
