@@ -12,7 +12,7 @@ ci: green
 load_test: false
 codex: {spec: 1, code: 1, uiux: 1, skipped: []}
 gates: {spec_approved: "2026-11-29", plan_approved: "2026-11-29", signoff_merged: null, staging_test_done: null}
-last_progress_at: 2026-11-29T23:53:16+08:00
+last_progress_at: 2026-11-29T23:58:35+08:00
 notes:
   - "pickup claimed approved card F-011 (Approved to run); first of three approved cards, F-012 and F-014 wait"
   - "#46 (320 px sideways scroll) joins the bundle: same CSS rule as the width change"

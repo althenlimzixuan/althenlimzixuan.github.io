@@ -59,3 +59,9 @@ Review round 1 (all reviewers in parallel on 04e5108):
 - pal-review-ui: minor, 5 → 1 fixed by measurement: window 639/640 px gives 16/24 px margin, 1023/1024 px gives 24/32 px, no overflow at any; 1 parked (hero headline breaks at the hyphen at 1440 px); 3 dismissed: resume dividers full width and the 2560 px drawing distance are accepted in the spec and plan; `main p` at low specificity is by design so a label can opt out (the eyebrow does).
 - RED: 7 new fixture cases failed on the old checker (`a cap in ch fails`, `a cap in em fails`, `a cap inside min() fails`, `a cap from another custom property fails`, `a gutter step at the wrong breakpoint fails`, `a paragraph width only in print fails`, `a gutter only in print fails`). Two older cases now also expect wide-cap (`var(--w-hero)`, `var(--w-page)` are wide caps).
 - GREEN: tests/layout.test.ts 29 passed; `npm test` 209 passed, exit 0; `npm run check` 0 errors, 0 warnings; `npm run build` exit 0; `npm run verify:css` ok (2 stylesheets, 6 pages). Planted `animation:linear both reveal-in view()` into dist/404.html's inline styles: verify:css exit 1 naming `404.html <style> #2`; restored: ok.
+
+## 2026-11-29 23:58 — Review done, reports made
+
+- Round 2: pal-review-ui none; pal-review-tests none; pal-review-errors none; pal-review-code minor, 1 dismissed: the print strip misses `@media print and (...)` and deeper nesting, and the base 1rem match is a bare regex; neither form occurs in this build (the minifier emits plain `@media print`). Review done after 2 rounds.
+- CI green on 4117135 (quality run 46280922800).
+- Reports: `npm run reports -- _test_reports/site/2026-11-29-23-003-full-width` on 4117135 (code 1827fdd), exit 0: 209 of 209 passed; regression all exit 0; Lighthouse from CI unchanged on every page (/ 97, others 98, accessibility 100). pal-review-tests checking the reports.
