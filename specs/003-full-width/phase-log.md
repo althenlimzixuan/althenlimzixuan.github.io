@@ -65,3 +65,7 @@ Review round 1 (all reviewers in parallel on 04e5108):
 - Round 2: pal-review-ui none; pal-review-tests none; pal-review-errors none; pal-review-code minor, 1 dismissed: the print strip misses `@media print and (...)` and deeper nesting, and the base 1rem match is a bare regex; neither form occurs in this build (the minifier emits plain `@media print`). Review done after 2 rounds.
 - CI green on 4117135 (quality run 46280922800).
 - Reports: `npm run reports -- _test_reports/site/2026-11-29-23-003-full-width` on 4117135 (code 1827fdd), exit 0: 209 of 209 passed; regression all exit 0; Lighthouse from CI unchanged on every page (/ 97, others 98, accessibility 100). pal-review-tests checking the reports.
+
+## 2026-11-30 00:03 — Code PR merged, sign-off
+
+Reports pass (pal-review-tests reports check: none). Code PR #51 merged into dev (merge guard exit 0, CI green on f1c68b3). #46 closed by the PR. Stage signoff.
