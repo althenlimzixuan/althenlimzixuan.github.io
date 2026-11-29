@@ -125,7 +125,7 @@
   label: need
   why: The owner wants pages to use the screen's width instead of sitting in narrow centred columns; side margins, not width caps, should set where content stops.
   use_case: A visitor on a wide screen sees the hero and every section fill the screen, inside even side margins, while paragraphs keep a readable line length.
-  status: planning
+  status: building
   phase: "003"
   test_script:
     - {step: 1, do: "Open / in a browser window at least 1440 px wide.", expect: "The site name in the header, the hero headline and every section heading start the same short distance (about 32 px) from the window's left edge; the header links end about 32 px from the right edge. No wide empty bands on either side."}

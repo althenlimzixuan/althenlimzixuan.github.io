@@ -1,6 +1,6 @@
 # 003 — Use the full screen width: plan
 
-- **Status:** Draft
+- **Status:** Auto-approved (2026-11-29) — no plan stop
 - **Spec:** `spec.md` (approved on 2026-11-29)
 
 > Reads in about 8 minutes. There is no plan stop: building starts once Claude's plan review passes.
@@ -29,7 +29,7 @@
    - **Section rules in case studies stay 38rem wide.** The thin rule above each heading inside a
      case study belongs to the reading column, so it stops where the text stops; the landing page
      has no such rules (it uses the thread). Widening them would mean taking headings out of the
-     reading column, which the spec keeps.
+     reading column, which the spec keeps. The resume is different: it has no reading column, so its section rules (Profile, Selected work, Experience, Skills) now run the full page width.
    - The headline rule "lines of about equal length" is already on every heading
      (`text-wrap: balance` in `global.css`); this phase only removes the caps around it.
 4. What you can test at the end: the spec's 7 steps for F-011 on the local preview, at full width
@@ -61,7 +61,7 @@ Run before the plan review on today's tree (`npm run build`, then a look at `dis
 | `npx vitest run tests/layout.test.ts` (Task 1) | Fails today: `scripts/layout-lib.mjs` does not exist yet (the RED of Task 1) | Each bad sample is a fixture case (a capped `.page`, `--w-page`, `minmax(19rem,1fr)`, no gutter, no paragraph rule); the "good" case and the three false-hit cases (`.page-x` cap, `max-width:none` in print, `minmax(9rem,1fr)`) must give no failure |
 | `npm run verify:css` with the layout rules (Task 2) | 6 real hits, no false hit (`wide-cap` has none today: every cap above 38rem uses a token, so `removed-token` catches it): `.page{max-width:var(--w-page)…}` in `dist/_astro/BaseLayout.*.css`; `--w-page` / `--w-hero` in the same file and in the inline style blocks of `how-i-build`, `resume`, `work/etp` and `work/ellovia-vault`; `minmax(19rem,1fr)` in `dist/_astro/index.*.css` (#46); no `--gutter`, no gutter steps, no `main p` reading-width rule. Not hits: `.page{max-width:none;padding:0}` (print), `minmax(9rem,1fr)`, `minmax(0,1fr)` | Today's build is the bad sample: Task 2 step 2 runs it and must see those six rule names |
 | `grep -rn "w-page\|w-hero" src` finds nothing (Task 2) | 11 lines today, all real hits: the two tokens in `tokens.css`, their uses, and comments that name them (`Hero.astro`, `resume.astro`), all rewritten in Task 2 | Today's tree is the bad sample: 11 lines, not 0 |
-| `document.documentElement.scrollWidth` equals 320 at a 320 px window (Task 2 Render check) | `/` gives 328 today (#46, measured in phase 002, re-measured in Task 2 step 2); the other pages give 320 | Today's `/` is the bad sample |
+| `document.documentElement.scrollWidth` equals 320 at a 320 px window (Task 2 Render check) | `/` gives 328 today (#46, measured in phase 002, re-measured in Task 2 step 2); the other pages are measured in the same step | Today's `/` is the bad sample |
 | Print preview of `/resume/` matches the "before" shot (Task 2 Render check) | The "before" shot is taken from today's build in Task 2 step 2, before any edit | A difference in the "after" shot fails the check |
 
 ## Deletes and locks
@@ -107,7 +107,7 @@ Steps in every task: 1 write the test; 2 run it and see it fail (RED, named test
   `:root{--gutter:1rem}@media (width>=40rem){:root{--gutter:1.5rem}}@media (width>=64rem){:root{--gutter:2rem}}.page{padding-inline:var(--gutter)}main p{max-width:var(--w-prose)}`,
   written in the minifier's own `(width>=…)` media form, as `dist/` shows today):
   1. `good build passes` → `[]`
-  2. `a capped page fails` (good + `.page{max-width:68rem}`) → `["page-capped"]`
+  2. `a capped page fails` (good + `.page{max-width:68rem}`) → `["page-capped","wide-cap"]` (68rem is also a literal cap above 38rem)
   3. `max-width none on the page passes, as print sets it` (good + `@media print{.page{max-width:none;padding:0}}`) → `[]`
   4. `another class with a cap is not the page` (good + `.page-x{max-width:10rem}`) → `[]`
   5. `the removed page token fails` (good + `:root{--w-page:68rem}`) → `["removed-token"]`

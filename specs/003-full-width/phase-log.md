@@ -20,3 +20,8 @@ Plan written with superpowers writing-plans: 2 tasks, inline. Gate dry-runs done
 ## 2026-11-29 23:34 — Plan review round 1 fixed
 
 pal-review-plan round 1: major (2 major, 8 minor). All fixed in the plan: paragraph-rule match accepts a merged selector list (new fixture case); every existing-behaviour item has a named shot or measured value; scoped hero padding and margin removed; new wide-cap rule; gate rows for the grep, scrollWidth and print checks; fixtures use the built (width>=) media form; fresh print baseline; file lists and values line; case-study section rules flagged in the summary. Neither major changes what gets built. Round 2 dispatched.
+
+## 2026-11-29 23:35 — Plan approved, building
+
+pal-review-plan round 2: minor (3). Minors applied, no re-review: fixture case 2 also expects wide-cap; scrollWidth row says the other pages are measured in Task 2; the resume section rules running full width is flagged in the summary.
+Plan auto-approved (no plan stop). Stage building, inline, 2 tasks.
