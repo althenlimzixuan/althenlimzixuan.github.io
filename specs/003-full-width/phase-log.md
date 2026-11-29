@@ -77,3 +77,7 @@ Sign-off PR #52 (dev to staging) merged on its own under auto-promote (merge gua
 ## 2026-11-30 00:17 — Staging test passed, shipping
 
 Owner staging test: "Pass all, this version is a good start for us to insert more fancy stuff in future". All 7 steps of F-011 passed (env local, preview of the staging code). F-011 passed. The owner's remark filed as a product note in their own words (capture 01M8M1HP7N0CEM2ZV66XHW2XJ1). Before ship: no runbook and no owner-run commands (plan); reader check: no field warning (Pal Center 0.35.0 reads harness 1.9.0; only the auto-promote notice). Stage shipping.
+
+## 2026-11-30 00:23 — Shipped and live
+
+Promotion PR #53 (staging to main) merged on its own under auto-promote (merge guard exit 0; merge commit 9fbd52f). Deploy to GitHub Pages run 46283622712: success. Smoke check on the live site: /, /work/etp/, /work/ellovia-vault/, /resume/, /how-i-build/ all 200; live BaseLayout CSS is the staging build (CPkh3hiK) with --gutter 1rem / 1.5rem / 2rem and `main p,.prose{max-width:var(--w-prose)}`, no --w-page or --w-hero; the service grid uses minmax(min(19rem,100%),1fr) (#46). Staging teardown: local preview stopped (its node process outlived the task stop and was stopped by its port). F-011 and #46 cards in Shipped; #46 backlog card Done (closed by #51). pal-retro dispatched.
