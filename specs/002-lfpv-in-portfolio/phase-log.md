@@ -48,3 +48,15 @@ Task 2 done (commit cba3df3): Ellovia Vault shows on / as a compact card under t
 ## 2026-11-29 22:12 — Build done, review started
 
 Code PR #45 open; CI green (quality and check). merge-check clean. Stage code-review. Settled-by-the-owner list added to the spec before Codex. screens.spec.ts: recorded skip, the repo has no Playwright set-up (as phase 001); task screenshots are in screens/.
+
+## 2026-11-29 22:16 — Review round 1 fixed
+
+Review round 1: every reviewer minor, no major or critical (no owner stop).
+
+- Codex code: minor, F1 "stays" should be "stay" → fixed.
+- Codex uiux: minor, F1 Work nav not current on other case studies → fixed: `src/lib/nav.ts` `currentState`, test `tests/nav.test.ts` with `nav_current.json` (RED: `Cannot find module '../src/lib/nav'`; case "another case study marks Work as the current section" pins the bug). Built HTML: Work has aria-current="true" on /work/ellovia-vault/ and "page" on /work/etp/.
+- pal-review-code: minor, 2 → fixed (grammar; Decision 1 split into two sentences, fixture phrase updated, still one contiguous phrase holding claim and limit).
+- pal-review-tests: minor, 3 → 2 fixed (resume link pinned; first name barred in FeaturedProject.astro); 1 dismissed: compact-card render-level test, the repo has no render harness, covered by metricValue tests and screenshots.
+- pal-review-errors: minor, 2 → 1 fixed (each facts fixture must hold claims); 1 dismissed: missing State line is by design and tested.
+- pal-review-ui: minor, 3 → 2 fixed (resume 400 px retaken after the spacing fix; Vault 400 px and dark shots added); 1 dismissed: identical "Read the case study →" names follow ETP's existing pattern, each link sits under its own project heading, CI Lighthouse accessibility passed.
+- Full check after the round: `npm test` 174 passed, exit 0; `npm run check` 0 errors 0 warnings; `npm run build` exit 0; `npm run verify:css` ok.
