@@ -44,6 +44,16 @@ import { site } from '../data/site';
         production.
       </p>
       <p><a href="/work/etp/">Read the case study →</a></p>
+
+      <h3>Ellovia Vault</h3>
+      <p class="prose">
+        Family password manager for elderly parents and the children who help
+        them. Sole engineer across the API, the Android app and the
+        infrastructure. Every entry is encrypted on the phone, so the server
+        holds only ciphertext; sign-in uses passkeys, with no master password.
+        14 delivery phases shipped; in internal testing on Google Play.
+      </p>
+      <p><a href="/work/ellovia-vault/">Read the case study →</a></p>
     </section>
 
     <ExperienceTimeline />
@@ -98,4 +108,8 @@ import { site } from '../data/site';
   }
 
   section p + p { margin-block-start: var(--s-4); }
+
+  /* A second entry in a section (Selected work lists two projects) starts
+     clear of the previous entry's last line. */
+  section p + h3 { margin-block-start: var(--s-8); }
 </style>

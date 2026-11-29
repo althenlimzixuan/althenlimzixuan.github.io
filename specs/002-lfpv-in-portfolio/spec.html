@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>002 — Ellovia Vault on the portfolio</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--muted:#59636e;--border:#d1d9e0;--code:#f6f8fa;--link:#0969da}
+@media (prefers-color-scheme: dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--border:#3d444d;--code:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}
+body{margin:0;padding:1rem;background:var(--bg);color:var(--fg);font:1rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:break-word}
+a{color:var(--link)}
+h1,h2,h3{line-height:1.25}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+pre{background:var(--code);padding:.75rem;border-radius:6px;overflow-x:auto}
+code{background:var(--code);padding:.1em .3em;border-radius:4px}
+pre code{background:none;padding:0}
+table{display:block;overflow-x:auto;border-collapse:collapse;max-width:100%}
+th,td{border:1px solid var(--border);padding:.35rem .6rem}
+blockquote{margin:1rem 0;padding:0 1rem;border-left:4px solid var(--border);color:var(--muted)}
+figure{margin:1rem 0;overflow-x:auto}
+figure pre.mermaid{background:none;text-align:center}
+figcaption{color:var(--muted);font-size:.9em;text-align:center}
+details{margin:1rem 0;border-top:1px solid var(--border)}
+summary{cursor:pointer;font-weight:600;font-size:1.25rem;padding:.5rem 0}
+img{max-width:100%}
+</style>
+</head>
+<body>
+<h1>002 — Ellovia Vault on the portfolio</h1>
+<ul>
+<li><strong>Status:</strong> Approved (2026-11-29)</li>
+<li><strong>Roadmap card:</strong> F-013 — Ellovia Vault case study, with althenlimzixuan/althenlimzixuan.github.io#37 (the follow-up of Vault's &quot;Screens move up for the keyboard&quot;)</li>
+<li><strong>Vehicle:</strong> phase</li>
+</ul>
+<blockquote>
+<p>Reads in about 9 minutes. Written in plain English for you; detail sits in the Appendix.</p>
+</blockquote>
+<h2>Summary</h2>
+<ol>
+<li>This phase adds a second case study, <strong>Ellovia Vault</strong>, at <code>/work/ellovia-vault/</code>, and makes it
+findable from the landing page and the resume.</li>
+<li>It covers <strong>F-013 — Ellovia Vault case study</strong> and your follow-up card <strong>#37</strong>, which asked the
+site to carry Vault's current facts and summarise its keyboard fix. The site has no Vault content
+today, so #37 can only land inside this case study; it closes with this phase.</li>
+<li>At the end, a prospect sees Vault beside ETP under Selected work, opens it, and reads what Vault
+is, the four decisions that shaped it, and its honest limits, with every fact taken from Vault's
+own docs as of 29 Nov 2026.</li>
+<li>The biggest call: the case study describes <strong>what Vault is today</strong>, not the redesign you planned
+this evening (decisions 92 to 107). It names no number that the redesign will change (four entry
+types, the Home screen layout), and says once that a redesign is under way. When the redesign
+ships, a short proof pass, like phase 001 for ETP, brings it up to date.</li>
+<li>Questions for you: <strong>3</strong>, answered 29 Nov: 1: A, 2: A, 3: A (<code>doc/decisions.md</code> 9 to 11).</li>
+</ol>
+<h2>Questions for the owner</h2>
+<p>Answered 29 Nov 2026 (&quot;Accept and proceed&quot;): <strong>1: A</strong>, <strong>2: A</strong>, <strong>3: A</strong>.</p>
+<ol>
+<li><strong>Where does Vault show on the landing page?</strong> Options: A) a smaller second card under the ETP
+card in Selected work, with its tagline, state and a link; B) no landing card, only the resume
+and a link at the end of the ETP case study; C) two equal cards side by side.
+<strong>Recommended: A</strong> — ETP stays the lead proof (it is in production), and a stranger still sees
+that you ship more than one product without scrolling past anything new.</li>
+<li><strong>How much should the page say about who uses Vault today?</strong> Options: A) &quot;In internal testing
+on Google Play with a small group of family testers; not public yet&quot;; B) only &quot;Not public yet&quot;.
+<strong>Recommended: A</strong> — it is the honest reason there is no store link, and it names no one: no
+names, ages, phones or countries, and not the family surname that was in the product's first name.</li>
+<li><strong>Should the page mention the redesign?</strong> Options: A) one sentence under &quot;Honest limitations&quot;:
+a redesign of the app is under way, so the screens will change; B) say nothing about it.
+<strong>Recommended: A</strong> — a prospect who later sees the redesigned app finds the case study was
+straight with them, and the sentence promises no feature.</li>
+</ol>
+<h2>Calls I made</h2>
+<ol>
+<li><strong>Facts come only from Vault's own docs</strong> (its PRD, ADRs, feature list and infrastructure
+notes, read 29 Nov 2026 from <code>dev</code>). Every claim on the page is listed with its source in the
+Appendix, and an automated test checks the page against that list, as phase 001 does for ETP.</li>
+<li><strong>The name is &quot;Ellovia Vault&quot;</strong> everywhere. The original working name, which carries your
+family surname, appears nowhere on the site, and a test checks that.</li>
+<li><strong>No link to anything Vault-related.</strong> The repos are private, there is no public store listing,
+and the product's own website is a &quot;coming soon&quot; page; so the page has no live-demo link and
+no store link (the rule for products not publicly browsable).</li>
+<li><strong>The page follows ETP's shape:</strong> the problem, what I built, four decisions, what it looks
+like, honest limitations. Prose only: no scrolling architecture diagram this phase, because the
+one ETP has is bespoke and a second would take another day.</li>
+<li><strong>The four decisions</strong> are the ones Vault's ADRs record as load-bearing: (1) the server stores
+only ciphertext it holds no key for, (2) no master password: email plus a passkey, (3) recovery
+without a back door, (4) built for the helper on a phone call: &quot;Notify a member&quot; carries no
+secret. Each security claim names what enforces it (encryption on the phone) and sits next to
+its limit: it does not hold against a server that is itself taken over and hands out fake keys.</li>
+<li><strong>#37, the keyboard fix,</strong> is summarised as one line in &quot;What I built&quot;: on a small phone, the
+field you are typing in and its button stay above the keyboard. It is framed by who it is for
+(parents not confident with tech), not as a feature of its own. Its release to testers is
+still held, so the page says &quot;built&quot;, never &quot;released&quot;.</li>
+<li><strong>Metrics on the card:</strong> Surfaces shipped &quot;API, Android app&quot;; Delivery phases &quot;14&quot;; Encryption
+&quot;On the device&quot;; State &quot;Internal testing&quot;. Admin is not claimed: it was chosen but never hosted.</li>
+<li><strong>Role reads &quot;Solo — product, API, mobile, infrastructure&quot;</strong> and period &quot;2026 — present&quot;,
+matching ETP's card. Tell me if either is wrong.</li>
+<li><strong>Stack shown:</strong> Go, Gin, Wire, GORM, PostgreSQL, Cloud SQL, Redis, React Native, Expo,
+TypeScript, libsodium, Terraform, Cloud Run.</li>
+<li><strong>Nothing private reaches the page:</strong> no family members, phone models or countries, cloud
+project or resource names, costs, build ids or private links (Appendix, list B).</li>
+<li><strong>The resume's Selected work</strong> gets a short Vault entry under ETP, with a link. Its Profile
+paragraph and the About section stay as they are (they name ETP as the most recent build).</li>
+<li><strong>The Ellovia brand wording</strong> (&quot;both products are part of Ellovia&quot;) is F-014, its own card.
+This page says &quot;Ellovia Vault&quot; and nothing about the family of products.</li>
+<li><strong>Codex spec review:</strong> verdict minor, one finding. Codex doc F1: wording only, rated minor
+(the security claims read as absolute; reworded in call 5 and step 6 to name what enforces
+them, beside their limit). Codex could not see Vault's docs; every claim was checked against
+them by hand (Appendix A).</li>
+</ol>
+<h2>Features</h2>
+<h3>F-013 — Ellovia Vault case study (with #37)</h3>
+<p><strong>Why:</strong> Ellovia Vault is the second Ellovia product and the site shows only ETP; a second case
+study is proof you ship more than one product. #37 asked for Vault's current facts on the site.</p>
+<p><strong>Use case:</strong> A prospect opens the Ellovia Vault case study and reads how it was built, with no
+live link until its store listing is public.</p>
+<p><strong>Test script</strong> (on the local preview: <code>npm run build &amp;&amp; npm run preview</code> from <code>staging</code>):</p>
+<ol>
+<li>Do: Open <code>/</code> and scroll to Selected work → Expect: the ETP card, then a smaller Ellovia Vault
+card with its tagline, &quot;Internal testing&quot;, and &quot;Read the case study →&quot;.</li>
+<li>Do: Click the Vault card's link → Expect: <code>/work/ellovia-vault/</code> opens; the page title and the
+browser tab both read &quot;Ellovia Vault&quot;.</li>
+<li>Do: Read the facts at the top and the stack list → Expect: &quot;API, Android app&quot;, &quot;14&quot; phases,
+&quot;On the device&quot;, &quot;Internal testing&quot;; PostgreSQL and libsodium are in the stack; Django is not.</li>
+<li>Do: Look for a live-demo or store link → Expect: there is none (by design: Vault is not public
+yet, and its website is a &quot;coming soon&quot; page).</li>
+<li>Do: Read &quot;What I built&quot; → Expect: an API and an Android app; a short list of what shipped,
+including that the field you type in stays above the keyboard on small phones (this is #37).</li>
+<li>Do: Read the four decisions → Expect: entries reach the server only as ciphertext, names
+included, because they are encrypted on the phone, and the same section says this does not hold
+against a server that is itself taken over; there is no master password; recovery uses a passkey backup, approving a new phone from the old one, or
+a recovery code with a 72-hour hold; a &quot;Notify&quot; alert carries no secret.</li>
+<li>Do: Read &quot;Honest limitations&quot; → Expect: Android only; not public yet; no independent security
+review of the encryption yet; it does not protect against a server that is itself taken over;
+recovery through trusted contacts is not built; a redesign is under way, so the screens will
+change; it is in internal testing with a small group of family testers, naming no one.</li>
+<li>Do: Press Ctrl+F on the Vault page and search &quot;Family Password&quot; → Expect: no match (by design:
+the product's first name carried the family surname).</li>
+<li>Do: Open <code>/resume/</code> and read Selected work → Expect: Ellovia Vault appears under ETP, with
+&quot;Read the case study →&quot; opening <code>/work/ellovia-vault/</code>.</li>
+<li>Do: Open <code>/work/etp/</code> → Expect: the ETP case study is unchanged, architecture walkthrough
+included.</li>
+</ol>
+<h2>UX outline</h2>
+<ol>
+<li><strong>Landing, Selected work:</strong> the ETP card as today; under it, one compact card per other featured
+project: title (linked), tagline, its State metric and &quot;Read the case study →&quot;. No metrics grid,
+no stack chips, so ETP stays the lead.</li>
+<li><strong><code>/work/ellovia-vault/</code>:</strong> the same page layout as ETP's case study (eyebrow with role and
+period, the tagline as the lede, prose, the closing call to action). No lead diagram.</li>
+<li><strong><code>/resume/</code>, Selected work:</strong> a second <code>h3</code> entry under ETP, three or four lines and a link.</li>
+</ol>
+<p><strong>QA seeds:</strong> none (static content).</p>
+<h2>Infrastructure</h2>
+<figure><pre class="mermaid">flowchart LR
+    %% doc/infra.mmd: every runtime part of the project and how they connect.
+    %% Hygiene: names and kinds only; never project ids, hostnames, client ids, keys or URLs.
+    visitor([Visitor])
+    site[&#34;Static site (Astro build, plain HTML and CSS)&#34;]
+    pages[&#34;GitHub Pages hosting&#34;]
+    ci[&#34;GitHub Actions (quality checks and deploy)&#34;]
+    mail[&#34;Visitor&#39;s own email app&#34;]
+
+    visitor --&gt; pages
+    pages --&gt; site
+    site --&gt;|mailto link| mail
+    ci -.-&gt;|deploys from main| pages</pre><figcaption>Infrastructure</figcaption></figure>
+<p>Added or changed in this phase: no change. One new static page, built and served as today.</p>
+<h2>Out of scope</h2>
+<ul>
+<li>The Ellovia brand wording across the site (F-014, its own card).</li>
+<li>Links to the live Ellovia products (F-010), including a Vault store link once it is public.</li>
+<li>A scrolling architecture diagram for Vault.</li>
+<li>Anything about the redesign's new features (six entry types, attachments, Family Assistance,
+the Inbox): they are planned, not built.</li>
+<li>Changing the landing page's About section or the resume's Profile paragraph.</li>
+</ul>
+<h3>Settled by the owner</h3>
+<p>Decided by the owner (<code>doc/decisions.md</code>): not findings unless the code breaks one.</p>
+<ul>
+<li>Decision 5: Postgres or MySQL in the skills list and services? → Both, side by side; Vault runs on Postgres.</li>
+<li>Decision 6: Rename ETP on the site? → &quot;ETP — Ellovia Trip Planner&quot;; the /work/etp/ address stays.</li>
+<li>Decision 8: A Vault case study, and the Ellovia brand? → Vault case study as F-013; the brand wording is F-014, its own card.</li>
+<li>Decision 9: Where does Vault show on the landing page? → A smaller second card under the ETP card.</li>
+<li>Decision 10: How much to say about who uses Vault today? → &quot;In internal testing on Google Play with a small group of family testers; not public yet&quot;, naming no one.</li>
+<li>Decision 11: Mention the Vault redesign? → One sentence under Honest limitations.</li>
+</ul>
+<details><summary>Appendix</summary>
+</h2>
+<!-- raw HTML omitted -->
+<p><strong>A. Every claim and its source</strong> (all in the Vault docs repo on <code>dev</code>, read 29 Nov 2026)</p>
+<table>
+<thead>
+<tr>
+<th>Claim on the page</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A family password manager; parents and the adult children who help them</td>
+<td><code>doc/north-star.md</code> (Who it is for); <code>doc/PRD.md</code> §2</td>
+</tr>
+<tr>
+<td>Parents keep logins on paper or phone a child</td>
+<td><code>doc/PRD.md</code> §1</td>
+</tr>
+<tr>
+<td>Entries are encrypted on the phone with libsodium; the whole entry, name and type included, is ciphertext</td>
+<td>ADR 0003 (Decision, Key hierarchy)</td>
+</tr>
+<tr>
+<td>The server sees ids, memberships, timestamps, sizes and push tokens, never names, fields or recovery codes</td>
+<td>ADR 0003 (What the server can see)</td>
+</tr>
+<tr>
+<td>Not protected against an actively compromised server</td>
+<td>ADR 0003</td>
+</tr>
+<tr>
+<td>Independent review of the encryption before release, not yet done</td>
+<td>ADR 0003 (last line); no record of it done</td>
+</tr>
+<tr>
+<td>Email plus passkey, no master password; Google sign-in at sign-up only, never unlocks the vault</td>
+<td>ADR 0004; <code>doc/decisions.md</code> 3 and 55</td>
+</tr>
+<tr>
+<td>Recovery: passkey backup of the account key; approve a new phone by QR; 40-digit recovery code, 72-hour hold, &quot;This wasn't me&quot;</td>
+<td>ADR 0010; ADR 0018 and F-018; ADR 0013</td>
+</tr>
+<tr>
+<td>Recovery contacts and operator recovery not built</td>
+<td><code>doc/features.yaml</code> F-021, F-022 (<code>todo</code>); ADR 0005</td>
+</tr>
+<tr>
+<td>Notify: a push carries only the sender's name and an opaque id</td>
+<td><code>doc/PRD.md</code> FR-22, BR-8; F-004 passed 29 Nov</td>
+</tr>
+<tr>
+<td>Keyboard: the field and its button stay above the keyboard</td>
+<td>F-030 passed 28 Nov (phase 014); release held</td>
+</tr>
+<tr>
+<td>Offline reading, over-the-air updates, Google sign-in shipped</td>
+<td>F-020, F-028, F-016 (<code>passed</code>)</td>
+</tr>
+<tr>
+<td>API: Go, Gin, Wire, GORM over PostgreSQL on Cloud SQL, Redis; Cloud Run; Terraform</td>
+<td>ADR 0001, 0009, 0015; <code>doc/infra/README.md</code>; the API's <code>go.mod</code></td>
+</tr>
+<tr>
+<td>Android app: React Native on Expo, TypeScript</td>
+<td>the mobile app's <code>package.json</code>; F-026</td>
+</tr>
+<tr>
+<td>Android only; App Store parked</td>
+<td><code>doc/decisions.md</code> 62; <code>doc/PRD.md</code> §4</td>
+</tr>
+<tr>
+<td>Google Play internal testing only; no public listing</td>
+<td>F-026; F-008 (<code>todo</code>); ADR 0014</td>
+</tr>
+<tr>
+<td>14 delivery phases done (002 to 015)</td>
+<td><code>specs/</code> (14 with <code>stage: done</code>)</td>
+</tr>
+<tr>
+<td>Admin chosen (Django) but not hosted</td>
+<td>ADR 0006; ADR 0015 (<code>enable_admin = false</code>)</td>
+</tr>
+<tr>
+<td>A redesign is under way</td>
+<td><code>doc/decisions.md</code> 92 to 107; F-038 (<code>picked</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>B. Kept off the page:</strong> the family surname and the product's first name; any family member, their
+phones or countries; the cloud project id and resource names; billing and cost figures; build,
+update, deploy and commit ids; private repo, issue and page links; DNS and signing-key details.</p>
+<p><strong>C. Tests added:</strong> a facts fixture for Vault (every claim in A that the page states, plus absent
+phrases: the first name, &quot;Django&quot;, any store or demo URL), checked by the same test as ETP's; and a
+check that the landing page lists every featured project.</p>
+<!-- raw HTML omitted -->
+</details>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad: true, theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default'});</script>
+</body>
+</html>
