@@ -28,5 +28,5 @@ Every line, and every claim in a note, ends with its source in brackets.
 Notes
 
 - The raw `vitest.json` the command also writes is not committed, since it holds this PC's folder
-  paths; the unit page carries its numbers. [scripts/reports.mjs]
-- The final run is the report command on 9cfdd8a, with free memory at 4.0 GiB. [pal-harness mem, exit 0; npm run reports, exit 0]
+  paths; the unit page carries its numbers. [git ls-files _test_reports/site/2026-11-29-22-002-lfpv-in-portfolio: five files, no vitest.json]
+- The final run is the report command on 9cfdd8a. [npm run reports, exit 0; phase-log.md, 2026-11-29 22:26]

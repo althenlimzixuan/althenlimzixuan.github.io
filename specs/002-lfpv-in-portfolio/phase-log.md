@@ -69,3 +69,7 @@ Review rounds 2 and 3, and the reports.
 - Round 3: pal-review-tests none (fixes and the dismissal accepted). Codex uiux minor, new and outside this phase: the services cards overflow by 8 px at 320 px (checked in a browser: scrollWidth 328 at 320). ServiceList.astro is untouched by this phase, so it is a backlog bug: althenlimzixuan/althenlimzixuan.github.io#46 (Feature: F-001), on the backlog board.
 - Fix-round limit (3) reached with no open finding in this phase's code.
 - Final code commit 9cfdd8a; CI green on it (quality run 46272378697). Reports: `npm run reports -- _test_reports/site/2026-11-29-22-002-lfpv-in-portfolio`, exit 0: 180 of 180 passed; regression steps all exit 0; Lighthouse from CI unchanged on every page, new page 98 and 100.
+
+## 2026-11-29 22:27 — Reports checked, merging code PR
+
+Report check (pal-review-tests): minor, 2 citation nits in summary.md, fixed. Reports pass. Code PR #45 updated with the review table; merging it, then the sign-off PR. Stage signoff.
