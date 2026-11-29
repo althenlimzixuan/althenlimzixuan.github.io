@@ -60,7 +60,7 @@ What it does today: sign-in with a passkey, shared vaults with roles, reading
 entries offline, approving a new phone from the old one, over-the-air app
 updates, and Notify a member, which asks another member to look at a record. Because the people
 typing are often parents not confident with technology, on a small phone the
-field you type in and its button stays above the keyboard instead of
+field you type in and its button stay above the keyboard instead of
 disappearing behind it.
 
 Fourteen delivery phases are done. As with ETP, the stack is the least
@@ -68,7 +68,9 @@ interesting part; four decisions shaped the rest.
 
 ## Decision 1 — the server holds only ciphertext
 
-The server holds only ciphertext because every entry is encrypted on the phone, names included; this does not hold against a server that is itself taken over and hands out fake keys.
+The server holds only ciphertext, because every entry is encrypted on the
+phone, names included. That does not hold against a server that is itself
+taken over and hands out fake keys.
 
 Each person has an account key pair, and its private half exists in the clear
 only on their own phones, behind the phone's biometrics or PIN. Each vault has

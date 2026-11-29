@@ -3,20 +3,64 @@
   "input": {},
   "expected": {
     "present": [
-      { "file": "src/components/FeaturedProject.astro", "text": "id=\"work-heading\">Selected work" },
-      { "file": "src/components/FeaturedProject.astro", "text": "href={`/work/${id}/`}" },
-      { "file": "src/components/FeaturedProject.astro", "text": "class=\"tagline\"" },
-      { "file": "src/components/FeaturedProject.astro", "text": "class=\"metrics\"" },
-      { "file": "src/components/FeaturedProject.astro", "text": "class=\"role\"" },
-      { "file": "src/components/FeaturedProject.astro", "text": "class=\"stack\"" },
-      { "file": "src/components/FeaturedProject.astro", "text": "Read the case study →" },
-      { "file": "src/pages/index.astro", "text": "<FeaturedProject class=\"thread\" />" },
-      { "file": "src/components/FeaturedProject.astro", "text": "splitFeatured(" },
-      { "file": "src/components/FeaturedProject.astro", "text": "metricValue(" },
-      { "file": "src/components/FeaturedProject.astro", "text": "class=\"others\"" }
+      {
+        "file": "src/components/FeaturedProject.astro",
+        "text": "id=\"work-heading\">Selected work"
+      },
+      {
+        "file": "src/components/FeaturedProject.astro",
+        "text": "href={`/work/${id}/`}"
+      },
+      {
+        "file": "src/components/FeaturedProject.astro",
+        "text": "class=\"tagline\""
+      },
+      {
+        "file": "src/components/FeaturedProject.astro",
+        "text": "class=\"metrics\""
+      },
+      {
+        "file": "src/components/FeaturedProject.astro",
+        "text": "class=\"role\""
+      },
+      {
+        "file": "src/components/FeaturedProject.astro",
+        "text": "class=\"stack\""
+      },
+      {
+        "file": "src/components/FeaturedProject.astro",
+        "text": "Read the case study →"
+      },
+      {
+        "file": "src/pages/index.astro",
+        "text": "<FeaturedProject class=\"thread\" />"
+      },
+      {
+        "file": "src/components/FeaturedProject.astro",
+        "text": "splitFeatured("
+      },
+      {
+        "file": "src/components/FeaturedProject.astro",
+        "text": "metricValue("
+      },
+      {
+        "file": "src/components/FeaturedProject.astro",
+        "text": "class=\"others\""
+      }
     ],
     "absent": [
-      { "file": "src/components/FeaturedProject.astro", "text": ".sort((a, b) => a.data.order - b.data.order)[0]" }
+      {
+        "file": "src/components/FeaturedProject.astro",
+        "text": ".sort((a, b) => a.data.order - b.data.order)[0]"
+      },
+      {
+        "file": "src/components/FeaturedProject.astro",
+        "text": "Family Password"
+      },
+      {
+        "file": "src/components/FeaturedProject.astro",
+        "text": "Lim Family"
+      }
     ]
   }
 }

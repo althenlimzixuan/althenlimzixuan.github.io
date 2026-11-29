@@ -29,6 +29,11 @@ describe.each(FIXTURES)('facts in %s', (path) => {
   const fixture = loadFixture<FactsFixture>(path);
 
   describe(fixture.description, () => {
+    // An emptied fixture would otherwise pass with nothing checked.
+    it('has claims to check', () => {
+      expect(fixture.expected.present.length).toBeGreaterThan(0);
+    });
+
     it.each(fixture.expected.present)('states "$text" in $file', ({ file, text }) => {
       expect(flattened(file)).toContain(text);
     });

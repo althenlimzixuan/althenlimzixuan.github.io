@@ -97,7 +97,7 @@
       },
       {
         "file": "src/content/projects/ellovia-vault.mdx",
-        "text": "The server holds only ciphertext because every entry is encrypted on the phone, names included; this does not hold against a server that is itself taken over and hands out fake keys."
+        "text": "The server holds only ciphertext, because every entry is encrypted on the phone, names included. That does not hold against a server that is itself taken over and hands out fake keys."
       },
       {
         "file": "src/content/projects/ellovia-vault.mdx",
@@ -113,7 +113,7 @@
       },
       {
         "file": "src/content/projects/ellovia-vault.mdx",
-        "text": "stays above the keyboard"
+        "text": "stay above the keyboard"
       },
       {
         "file": "src/content/projects/ellovia-vault.mdx",
@@ -158,6 +158,10 @@
       {
         "file": ".lighthouserc.json",
         "text": "http://localhost/work/ellovia-vault/"
+      },
+      {
+        "file": "src/pages/resume.astro",
+        "text": "<a href=\"/work/ellovia-vault/\">Read the case study →</a>"
       }
     ],
     "absent": [

@@ -1,0 +1,30 @@
+{
+  "description": "the header marks Work as the current section on every case study, not only ETP's (phase 002, Codex uiux F1)",
+  "cases": [
+    {
+      "name": "the exact page is the current page",
+      "input": { "pathname": "/work/etp/", "link": { "href": "/work/etp/", "section": "/work/" } },
+      "expected": "page"
+    },
+    {
+      "name": "another case study marks Work as the current section",
+      "input": { "pathname": "/work/ellovia-vault/", "link": { "href": "/work/etp/", "section": "/work/" } },
+      "expected": "true"
+    },
+    {
+      "name": "a page outside the section is not current",
+      "input": { "pathname": "/resume/", "link": { "href": "/work/etp/", "section": "/work/" } },
+      "expected": null
+    },
+    {
+      "name": "a link with no section is current only on its own page",
+      "input": { "pathname": "/resume/", "link": { "href": "/resume/" } },
+      "expected": "page"
+    },
+    {
+      "name": "a link with no section is not current elsewhere",
+      "input": { "pathname": "/how-i-build/", "link": { "href": "/resume/" } },
+      "expected": null
+    }
+  ]
+}
