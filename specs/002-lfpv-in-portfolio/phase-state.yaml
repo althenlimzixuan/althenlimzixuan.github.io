@@ -3,16 +3,16 @@ slug: lfpv-in-portfolio
 title: Ellovia Vault on the portfolio
 vehicle: phase
 bundle: {features: [F-013], issues: ["althenlimzixuan/althenlimzixuan.github.io#37"]}
-stage: staging-test
-waiting_on_owner: {kind: staging-test, since: "2026-11-29T22:37:30+08:00", link: "https://claude.ai/artifact/FAxopSaecttoTc9nDMoFLP", questions: 0}
+stage: shipping
+waiting_on_owner: null
 approach: inline
 session: "PF-pickup-2026-11-29"
 tasks: {done: 2, total: 2}
 ci: green
 load_test: false
 codex: {spec: 1, code: 2, uiux: 3, skipped: []}
-gates: {spec_approved: "2026-11-29", plan_approved: "2026-11-29", signoff_merged: "2026-11-29", staging_test_done: null}
-last_progress_at: 2026-11-29T22:37:02+08:00
+gates: {spec_approved: "2026-11-29", plan_approved: "2026-11-29", signoff_merged: "2026-11-29", staging_test_done: "2026-11-29"}
+last_progress_at: 2026-11-29T22:41:46+08:00
 notes:
   - "pickup claimed approved card #37 (LFPV follow-up); the site has no Vault content, so F-013 joins the bundle"
   - "extend not needed: Pal Center reads F-013 as the phase's lead feature from this file"
@@ -20,3 +20,4 @@ notes:
 owner_stops:
   - {kind: spec-review, since: "2026-11-29T21:49:29+08:00", answered: "2026-11-29T21:52:13+08:00", could_decide: false, via: owner}
   - {kind: signoff, since: "2026-11-29T22:31:58+08:00", answered: "2026-11-29T22:36:29+08:00", could_decide: false, via: owner}
+  - {kind: staging-test, since: "2026-11-29T22:37:30+08:00", answered: "2026-11-29T22:41:27+08:00", could_decide: false, via: owner}

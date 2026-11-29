@@ -81,3 +81,7 @@ Code PR #45 merged into dev (merge commit 55fdc97) after CI green and the merge 
 ## 2026-11-29 22:37 — Signed off, ready for the owner test
 
 Owner merged sign-off PR #47 (merge commit acadccc). Single-repo: no component promotions; no qa_command. Stage staging-test, env local: origin/staging code equals the final code commit 9cfdd8a (no diff in src, public, scripts, config or packages), so the preview built from 9cfdd8a at http://localhost:4329/ serves staging. Pre-flight: preview answers 200 on /work/ellovia-vault/; free memory 3.6 GiB; no API, Docker, accounts or phones in this project.
+
+## 2026-11-29 22:41 — Staging test passed, shipping
+
+Owner staging test: "pass all", all 10 steps of F-013 passed (env local, preview of the staging code). F-013 passed. Reader check at ship: no warning (Pal Center 0.35.0 reads harness 1.9.0). Stage shipping.
