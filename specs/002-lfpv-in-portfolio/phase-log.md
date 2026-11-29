@@ -34,3 +34,13 @@ Task 1 done (commit c91bcc8): the Ellovia Vault case study, its resume entry, an
 - GREEN: `npm test` 143 passed, exit 0; `npm run check` 0 errors 0 warnings (1 hint, already there: the deprecated `z.string().url()` in schemas.ts), exit 0; `npm run build` exit 0, writes dist/work/ellovia-vault/; `npm run verify:css` ok.
 - Look: desktop and 400 px, no sideways scroll on /work/ellovia-vault/ or /resume/. The resume's two Selected work entries sat tight together; one scoped rule (`section p + h3`) spaces them, checked in the print view too. Screens in screens/task-1-*.png.
 - Copy check: every sentence read against Vault's PRD and ADRs; four sentences reworded to the source's own claims (the problem, Decision 2's reason, Decision 4's rule, the fake-key limit), one inferred sentence dropped.
+
+## 2026-11-29 22:07 — Task 2 done
+
+Task 2 done (commit cba3df3): Ellovia Vault shows on / as a compact card under the ETP card.
+
+- RED: `npx vitest run tests/featured.test.ts tests/facts.test.ts`, exit 1: `tests/featured.test.ts` failed with `Cannot find module '../src/lib/featured'`; facts failed `states "'splitFeatured('"`, `states "'metricValue('"`, `states "'class="others"'"` and `does not state "'.sort((a, b) => a.data.order - b.data…'"` in FeaturedProject.astro. The eight guard phrases passed on the old file.
+- Guard mutation: `class="stack"` renamed to `class="chips"` made `states "'class="stack"'"` fail; restored.
+- GREEN: the two files 122 passed; `npm test` 162 passed, exit 0; `npm run check` 0 errors 0 warnings; `npm run build` exit 0; `npm run verify:css` ok.
+- Look: desktop and 400 px, no sideways scroll (scrollWidth 385 at 400); both links in the compact card open /work/ellovia-vault/. Screens in screens/task-2-*.png.
+- CLAUDE.md content-model row updated for the landing cards.
