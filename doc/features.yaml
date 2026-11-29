@@ -125,9 +125,16 @@
   label: need
   why: The owner wants pages to use the screen's width instead of sitting in narrow centred columns; side margins, not width caps, should set where content stops.
   use_case: A visitor on a wide screen sees the hero and every section fill the screen, inside even side margins, while paragraphs keep a readable line length.
-  status: spec-review
+  status: planning
   phase: "003"
-  test_script: []
+  test_script:
+    - {step: 1, do: "Open / in a browser window at least 1440 px wide.", expect: "The site name in the header, the hero headline and every section heading start the same short distance (about 32 px) from the window's left edge; the header links end about 32 px from the right edge. No wide empty bands on either side."}
+    - {step: 2, do: "Look at the hero.", expect: "The headline runs across the width in lines of about equal length; the drawing beside it sits near the right margin; the paragraph under the headline wraps at a comfortable reading length (about 65 to 75 characters a line)."}
+    - {step: 3, do: "Scroll to \"What I do\".", expect: "The cards spread across the full width in three or more columns; each card's description wraps at reading length."}
+    - {step: 4, do: "Scroll to \"Selected work\", \"How I build\", \"About\" and the closing call to action.", expect: "Each section's heading starts at the same left margin; the closing heading is no longer held in a narrow box; paragraphs keep their reading length."}
+    - {step: 5, do: "Open /work/etp/, then /resume/, then a page that does not exist (/nope/).", expect: "The title starts at the same left margin as on /; the ETP architecture module uses the wider page; body paragraphs keep their reading length and line up with the title (by design: case-study text stays one reading column, so on a very wide screen there is empty space to its right)."}
+    - {step: 6, do: "Make the window 320 px wide (browser developer tools, device toolbar, width 320) and open /, /work/etp/ and /resume/.", expect: "No page scrolls sideways, and the margins are about 16 px (this is #46)."}
+    - {step: 7, do: "Open /resume/ and use the browser's print preview.", expect: "It looks as it did before this phase."}
   results: []
 - id: F-012
   name: WhatsApp and LinkedIn contact

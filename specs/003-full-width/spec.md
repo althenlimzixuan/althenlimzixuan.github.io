@@ -1,6 +1,6 @@
 # 003 — Use the full screen width
 
-- **Status:** Draft
+- **Status:** Approved (2026-11-29)
 - **Roadmap card:** F-011 — Use the full screen width, with althenlimzixuan/althenlimzixuan.github.io#46 (the landing page scrolls sideways at 320 px)
 - **Vehicle:** phase
 
@@ -19,11 +19,11 @@
 4. The margins are the ones the ui-ux-pro-max skill recommends: **16 px on phones, 24 px from
    640 px wide, 32 px from 1024 px wide**. The biggest call: paragraphs keep their reading width
    and sit on the left margin, in line with the headings; they are not stretched and not centred.
-5. Questions for you: **1**.
+5. Questions for you: **1**, answered 29 Nov: 1: A (`doc/decisions.md` 13).
 
 ## Questions for the owner
 
-Reply in one line, like "accept all" or "accept all except 1: B".
+Answered 29 Nov 2026 ("Accept all"): **1: A**.
 
 1. **What margin on very wide screens (wider than 1440 px)?** Options: A) the skill's 32 px at
    every width from 1024 px up, so a 2560 px monitor uses its whole width; B) 32 px up to
