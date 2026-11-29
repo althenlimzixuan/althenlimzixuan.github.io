@@ -3,7 +3,7 @@ slug: full-width
 title: Use the full screen width
 vehicle: phase
 bundle: {features: [F-011], issues: ["althenlimzixuan/althenlimzixuan.github.io#46"]}
-stage: shipping
+stage: done
 waiting_on_owner: null
 approach: inline
 session: "PF-pickup-2026-11-29-2"
@@ -12,7 +12,7 @@ ci: green
 load_test: false
 codex: {spec: 1, code: 1, uiux: 1, skipped: []}
 gates: {spec_approved: "2026-11-29", plan_approved: "2026-11-29", signoff_merged: "2026-11-30", staging_test_done: "2026-11-30"}
-last_progress_at: 2026-11-30T00:23:55+08:00
+last_progress_at: 2026-11-30T00:24:23+08:00
 notes:
   - "pickup claimed approved card F-011 (Approved to run); first of three approved cards, F-012 and F-014 wait"
   - "#46 (320 px sideways scroll) joins the bundle: same CSS rule as the width change"
