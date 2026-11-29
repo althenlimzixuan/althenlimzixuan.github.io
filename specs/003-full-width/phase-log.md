@@ -65,3 +65,23 @@ Review round 1 (all reviewers in parallel on 04e5108):
 - Round 2: pal-review-ui none; pal-review-tests none; pal-review-errors none; pal-review-code minor, 1 dismissed: the print strip misses `@media print and (...)` and deeper nesting, and the base 1rem match is a bare regex; neither form occurs in this build (the minifier emits plain `@media print`). Review done after 2 rounds.
 - CI green on 4117135 (quality run 46280922800).
 - Reports: `npm run reports -- _test_reports/site/2026-11-29-23-003-full-width` on 4117135 (code 1827fdd), exit 0: 209 of 209 passed; regression all exit 0; Lighthouse from CI unchanged on every page (/ 97, others 98, accessibility 100). pal-review-tests checking the reports.
+
+## 2026-11-30 00:03 — Code PR merged, sign-off
+
+Reports pass (pal-review-tests reports check: none). Code PR #51 merged into dev (merge guard exit 0, CI green on f1c68b3). #46 closed by the PR. Stage signoff.
+
+## 2026-11-30 00:07 — Sign-off merged, ready for test
+
+Sign-off PR #52 (dev to staging) merged on its own under auto-promote (merge guard exit 0). Single-repo: no component promotions; no qa_command. Stage staging-test, env local: origin/staging code equals the final code commit 1827fdd (no diff in src, scripts, public, config or packages), so the preview built from it at http://127.0.0.1:4391/ serves staging. Pre-flight: preview answers 200 on /, /work/etp/, /resume/, /how-i-build/; free memory 4.9 GiB; no API, Docker, accounts or phones in this project. F-011 not-tested; waiting for the owner.
+
+## 2026-11-30 00:17 — Staging test passed, shipping
+
+Owner staging test: "Pass all, this version is a good start for us to insert more fancy stuff in future". All 7 steps of F-011 passed (env local, preview of the staging code). F-011 passed. The owner's remark filed as a product note in their own words (capture 01M8M1HP7N0CEM2ZV66XHW2XJ1). Before ship: no runbook and no owner-run commands (plan); reader check: no field warning (Pal Center 0.35.0 reads harness 1.9.0; only the auto-promote notice). Stage shipping.
+
+## 2026-11-30 00:23 — Shipped and live
+
+Promotion PR #53 (staging to main) merged on its own under auto-promote (merge guard exit 0; merge commit 9fbd52f). Deploy to GitHub Pages run 46283622712: success. Smoke check on the live site: /, /work/etp/, /work/ellovia-vault/, /resume/, /how-i-build/ all 200; live BaseLayout CSS is the staging build (CPkh3hiK) with --gutter 1rem / 1.5rem / 2rem and `main p,.prose{max-width:var(--w-prose)}`, no --w-page or --w-hero; the service grid uses minmax(min(19rem,100%),1fr) (#46). Staging teardown: local preview stopped (its node process outlived the task stop and was stopped by its port). F-011 and #46 cards in Shipped; #46 backlog card Done (closed by #51). pal-retro dispatched.
+
+## 2026-11-30 00:24 — Retro done, phase done
+
+Retro written by pal-retro (retro.md); 2 ideas filed as harness captures (01M8M1XVDTV71TRH8413HSQECP, 01M8M1XVEVET3YNFN01SH334P2). Stage done; close-out PR next.
