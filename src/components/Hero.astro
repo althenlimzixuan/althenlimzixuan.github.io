@@ -24,11 +24,11 @@ import { primaryCtaHref, primaryCtaLabel, site } from '../data/site';
 </section>
 
 <style>
+  /* Side margins come from .page (--gutter), like every other section, so
+     the hero's left edge always lines up with theirs. Nothing here may set
+     padding-inline: a scoped rule would outrank .page. */
   .hero {
     padding-block: var(--s-24) var(--s-16);
-    max-width: var(--w-hero);
-    margin-inline: 0;
-    padding-inline: var(--s-6);
   }
 
   /* The motif is reinforcement, not information — the hero reads complete
@@ -40,25 +40,15 @@ import { primaryCtaHref, primaryCtaLabel, site } from '../data/site';
      @media conditions (`@media (min-width: var(--bp))` silently never
      matches), so this value cannot be tokenised.
 
-     Above it the hero widens to --w-page and centres, which also fixes a
-     long-standing misalignment: the hero previously capped at --w-hero and
-     only centred from 72rem, so between 68rem and 72rem its left edge sat
-     56px left of every other section's. It now shares the page column, which
-     is what lets the marginal rule in global.css run straight past it. */
+     Above it the text takes all the free width and the drawing sits at the
+     right margin. */
   @media (min-width: 60rem) {
-    .hero {
-      max-width: var(--w-page);
-      margin-inline: auto;
-    }
-
     .inner {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 8rem;
       gap: var(--s-16);
       align-items: center;
     }
-
-    .text { max-width: var(--w-hero); }
 
     .motif { display: block; }
   }
@@ -77,7 +67,6 @@ import { primaryCtaHref, primaryCtaLabel, site } from '../data/site';
   .lede {
     font-size: var(--t-lg);
     color: var(--c-muted);
-    max-width: var(--w-prose);
   }
 
   .actions {

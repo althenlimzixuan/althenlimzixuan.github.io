@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>003 — Use the full screen width: plan</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#1f2328;--muted:#59636e;--border:#d1d9e0;--code:#f6f8fa;--link:#0969da}
+@media (prefers-color-scheme: dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--border:#3d444d;--code:#151b23;--link:#4493f8}}
+*{box-sizing:border-box}
+body{margin:0;padding:1rem;background:var(--bg);color:var(--fg);font:1rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:break-word}
+a{color:var(--link)}
+h1,h2,h3{line-height:1.25}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+pre{background:var(--code);padding:.75rem;border-radius:6px;overflow-x:auto}
+code{background:var(--code);padding:.1em .3em;border-radius:4px}
+pre code{background:none;padding:0}
+table{display:block;overflow-x:auto;border-collapse:collapse;max-width:100%}
+th,td{border:1px solid var(--border);padding:.35rem .6rem}
+blockquote{margin:1rem 0;padding:0 1rem;border-left:4px solid var(--border);color:var(--muted)}
+figure{margin:1rem 0;overflow-x:auto}
+figure pre.mermaid{background:none;text-align:center}
+figcaption{color:var(--muted);font-size:.9em;text-align:center}
+details{margin:1rem 0;border-top:1px solid var(--border)}
+summary{cursor:pointer;font-weight:600;font-size:1.25rem;padding:.5rem 0}
+img{max-width:100%}
+</style>
+</head>
+<body>
+<h1>003 — Use the full screen width: plan</h1>
+<ul>
+<li><strong>Status:</strong> Auto-approved (2026-11-29) — no plan stop</li>
+<li><strong>Spec:</strong> <code>spec.md</code> (approved on 2026-11-29)</li>
+</ul>
+<blockquote>
+<p>Reads in about 8 minutes. There is no plan stop: building starts once Claude's plan review passes.
+Written in plain English for you; the task blocks carry the detail for the builder.</p>
+</blockquote>
+<h2>Summary</h2>
+<ol>
+<li>The tasks:
+<ul>
+<li><strong>Task 1 — a layout check.</strong> A small checker that reads the site's built styles and fails when
+a page width cap comes back (on the page frame or anywhere wider than the reading width), the
+side margin is missing, paragraphs lose their reading width, or a card column is too wide for a
+320 px phone. Tested on its own with sample styles.</li>
+<li><strong>Task 2 — margins instead of caps.</strong> The checker joins <code>npm run verify:css</code> (it fails on
+today's site, as it should), then the 68rem and 46rem caps go, the 16 / 24 / 32 px margin comes
+in, paragraphs keep their 38rem reading width from one rule, and the &quot;What I do&quot; cards may
+shrink on a 320 px phone (#46). Screenshots at 320, 1440 and 2560 px, light and dark.</li>
+</ul>
+</li>
+<li>Repos touched: one, <code>althenlimzixuan.github.io</code> (this repo), on branch <code>docs/003-full-width</code>.</li>
+<li>Risks and choices flagged for you:
+<ul>
+<li><strong>The case-study reading column keeps its own 38rem box</strong> (<code>.prose</code>), not only its
+paragraphs, because it also holds lists, quotes and code blocks that would otherwise run the
+full width. This is what the spec's call 12 describes (one reading column); it is listed here
+because the spec's Appendix table grouped <code>.prose</code> with the paragraph rule.</li>
+<li><strong>The thread follows the margin.</strong> The line down the left of the landing page sits halfway
+inside the margin (8, 12 or 16 px from the edge) and its tick ends where the text starts, so
+on phones the text is 8 px from the line (spec call 7).</li>
+<li><strong>Section rules in case studies stay 38rem wide.</strong> The thin rule above each heading inside a
+case study belongs to the reading column, so it stops where the text stops; the landing page
+has no such rules (it uses the thread). Widening them would mean taking headings out of the
+reading column, which the spec keeps. The resume is different: it has no reading column, so its section rules (Profile, Selected work, Experience, Skills) now run the full page width.</li>
+<li>The headline rule &quot;lines of about equal length&quot; is already on every heading
+(<code>text-wrap: balance</code> in <code>global.css</code>); this phase only removes the caps around it.</li>
+</ul>
+</li>
+<li>What you can test at the end: the spec's 7 steps for F-011 on the local preview, at full width
+and at 320 px, plus print preview of the resume.</li>
+<li>Build approach: <strong>inline</strong> — 2 tasks, one repo, no API change.</li>
+<li>Reports: unit tests, coverage, regression, profiling and a numbered summary (below).</li>
+</ol>
+<h2>Build approach</h2>
+<p><strong>inline</strong> — two tasks in one repo, CSS and one checker script; no API, no data.</p>
+<h2>Reports</h2>
+<ul>
+<li>Every phase: unit tests, coverage, regression, profiling, and a numbered summary, through
+<code>npm run reports -- _test_reports/site/&lt;YYYY-MM-DD-HH&gt;-003-full-width</code> on the final commit.</li>
+<li>Load test: not asked for in the spec reply. Included: no.</li>
+<li>Not applicable here: the 80% coverage gate (project override in <code>project.yaml</code>, since
+2026-08-01: schema tests, <code>astro check</code>, the built-CSS check, lychee and Lighthouse instead).
+Lighthouse numbers are read from CI, not from this PC (<code>CLAUDE.md</code>: local timing is not
+trustworthy). <code>screens.spec.ts</code>: recorded skip, as in phases 001 and 002 (no Playwright set-up);
+screenshots are taken with the browser tools.</li>
+</ul>
+<h2>Gate dry-runs</h2>
+<p>Run before the plan review on today's tree (<code>npm run build</code>, then a look at <code>dist/</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Gate (task)</th>
+<th>On the current tree</th>
+<th>On a planted bad sample</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>npx vitest run tests/layout.test.ts</code> (Task 1)</td>
+<td>Fails today: <code>scripts/layout-lib.mjs</code> does not exist yet (the RED of Task 1)</td>
+<td>Each bad sample is a fixture case (a capped <code>.page</code>, <code>--w-page</code>, <code>minmax(19rem,1fr)</code>, no gutter, no paragraph rule); the &quot;good&quot; case and the three false-hit cases (<code>.page-x</code> cap, <code>max-width:none</code> in print, <code>minmax(9rem,1fr)</code>) must give no failure</td>
+</tr>
+<tr>
+<td><code>npm run verify:css</code> with the layout rules (Task 2)</td>
+<td>6 real hits, no false hit (<code>wide-cap</code> has none today: every cap above 38rem uses a token, so <code>removed-token</code> catches it): <code>.page{max-width:var(--w-page)…}</code> in <code>dist/_astro/BaseLayout.*.css</code>; <code>--w-page</code> / <code>--w-hero</code> in the same file and in the inline style blocks of <code>how-i-build</code>, <code>resume</code>, <code>work/etp</code> and <code>work/ellovia-vault</code>; <code>minmax(19rem,1fr)</code> in <code>dist/_astro/index.*.css</code> (#46); no <code>--gutter</code>, no gutter steps, no <code>main p</code> reading-width rule. Not hits: <code>.page{max-width:none;padding:0}</code> (print), <code>minmax(9rem,1fr)</code>, <code>minmax(0,1fr)</code></td>
+<td>Today's build is the bad sample: Task 2 step 2 runs it and must see those six rule names</td>
+</tr>
+<tr>
+<td><code>grep -rn &quot;w-page|w-hero&quot; src</code> finds nothing (Task 2)</td>
+<td>11 lines today, all real hits: the two tokens in <code>tokens.css</code>, their uses, and comments that name them (<code>Hero.astro</code>, <code>resume.astro</code>), all rewritten in Task 2</td>
+<td>Today's tree is the bad sample: 11 lines, not 0</td>
+</tr>
+<tr>
+<td><code>document.documentElement.scrollWidth</code> equals 320 at a 320 px window (Task 2 Render check)</td>
+<td><code>/</code> gives 328 today (#46, measured in phase 002, re-measured in Task 2 step 2); the other pages are measured in the same step</td>
+<td>Today's <code>/</code> is the bad sample</td>
+</tr>
+<tr>
+<td>Print preview of <code>/resume/</code> matches the &quot;before&quot; shot (Task 2 Render check)</td>
+<td>The &quot;before&quot; shot is taken from today's build in Task 2 step 2, before any edit</td>
+<td>A difference in the &quot;after&quot; shot fails the check</td>
+</tr>
+</tbody>
+</table>
+<h2>Deletes and locks</h2>
+<p>none</p>
+<h2>Owner-run commands</h2>
+<p>none</p>
+<h2>Review focus</h2>
+<p>Inputs no task's unit test exercises, and where each is checked:</p>
+<ol>
+<li><strong>A long word or link on a 320 px phone</strong> pushing a page sideways → Task 2's Render check reads
+<code>document.documentElement.scrollWidth</code> on every page at 320 px; it must equal 320.</li>
+<li><strong>The printed resume</strong> changing because the screen width rules changed → Task 2 takes a
+print-preview shot of <code>/resume/</code> from today's build before any edit
+(<code>task-2-resume-print-before.png</code>) and one after, and compares them.</li>
+<li><strong>Dark mode</strong> → Task 2's Render check takes the 1440 px landing shot in dark too.</li>
+<li><strong>A cap hidden in a page's own style block</strong> (Astro inlines small pages' CSS into the HTML, which
+today holds <code>--w-hero</code> on four pages) → Task 1's <code>extractStyleBlocks</code> case, and Task 2 reads
+every <code>dist/**/*.html</code>.</li>
+<li><strong>The ETP architecture module at 2560 px</strong> (sticky diagram plus steps on a very wide page) →
+Task 2's Render check takes <code>/work/etp/</code> at 2560 px, scrolled to the module.</li>
+</ol>
+<h2>Tasks</h2>
+<p>Steps in every task: 1 write the test; 2 run it and see it fail (RED, named tests from the output);
+3 write the code; 4 run Prove it; 5 the look (Task 2); 6 commit.</p>
+<h3>Task 1 — The layout check</h3>
+<ul>
+<li><strong>Repo and files:</strong> this repo. Create <code>scripts/layout-lib.mjs</code>, <code>tests/layout.test.ts</code>,
+<code>tests/unit_test/layout_rules.json</code>. Reads <code>tests/helpers/loadFixture.ts</code>.</li>
+<li><strong>Test first:</strong> <code>tests/layout.test.ts</code> with fixture <code>tests/unit_test/layout_rules.json</code>, loaded
+with <code>loadFixture</code> from <code>tests/helpers/loadFixture.ts</code> (the pattern of <code>tests/reports.test.ts</code>).
+Fixture shape:
+<code>{ &quot;description&quot;: &quot;...&quot;, &quot;cases&quot;: [ { &quot;name&quot;: &quot;...&quot;, &quot;input&quot;: { &quot;css&quot;: &quot;...&quot; }, &quot;expected&quot;: { &quot;failures&quot;: [&quot;rule-id&quot;, ...] } } ], &quot;styleBlocks&quot;: { &quot;input&quot;: { &quot;html&quot;: &quot;...&quot; }, &quot;expected&quot;: { &quot;css&quot;: [&quot;...&quot;, &quot;...&quot;] } } }</code>.
+The test asserts <code>layoutFailures(case.input.css)</code> equals <code>case.expected.failures</code> (sorted) for
+each case, that <code>cases</code> is not empty, and that <code>extractStyleBlocks(styleBlocks.input.html)</code>
+equals <code>styleBlocks.expected.css</code>. Cases, by name (the &quot;good&quot; CSS is
+<code>:root{--gutter:1rem}@media (width&gt;=40rem){:root{--gutter:1.5rem}}@media (width&gt;=64rem){:root{--gutter:2rem}}.page{padding-inline:var(--gutter)}main p{max-width:var(--w-prose)}</code>,
+written in the minifier's own <code>(width&gt;=…)</code> media form, as <code>dist/</code> shows today):
+<ol>
+<li><code>good build passes</code> → <code>[]</code></li>
+<li><code>a capped page fails</code> (good + <code>.page{max-width:68rem}</code>) → <code>[&quot;page-capped&quot;,&quot;wide-cap&quot;]</code> (68rem is also a literal cap above 38rem)</li>
+<li><code>max-width none on the page passes, as print sets it</code> (good + <code>@media print{.page{max-width:none;padding:0}}</code>) → <code>[]</code></li>
+<li><code>another class with a cap is not the page</code> (good + <code>.page-x{max-width:10rem}</code>) → <code>[]</code></li>
+<li><code>the removed page token fails</code> (good + <code>:root{--w-page:68rem}</code>) → <code>[&quot;removed-token&quot;]</code></li>
+<li><code>the removed hero token fails</code> (good + <code>.h{max-width:var(--w-hero)}</code>) → <code>[&quot;removed-token&quot;]</code></li>
+<li><code>a page without the gutter fails</code> (good with <code>.page{padding-inline:var(--s-6)}</code>) → <code>[&quot;no-gutter&quot;]</code></li>
+<li><code>a missing gutter step fails</code> (good without the 64rem block) → <code>[&quot;gutter-steps&quot;]</code></li>
+<li><code>no paragraph reading width fails</code> (good without <code>main p{…}</code>) → <code>[&quot;no-paragraph-measure&quot;]</code></li>
+<li><code>a 19rem grid minimum fails</code> (good + <code>.g{grid-template-columns:repeat(auto-fit,minmax(19rem,1fr))}</code>) → <code>[&quot;grid-min-too-wide&quot;]</code></li>
+<li><code>a 304px grid minimum fails</code> (good + <code>minmax(304px,1fr)</code>) → <code>[&quot;grid-min-too-wide&quot;]</code></li>
+<li><code>a shrinkable grid minimum passes</code> (good + <code>minmax(min(19rem,100%),1fr)</code>) → <code>[]</code></li>
+<li><code>a small grid minimum passes</code> (good + <code>minmax(9rem,1fr)</code> and <code>minmax(18rem,1fr)</code>) → <code>[]</code></li>
+<li><code>today's caps fail on every rule</code> (<code>.page{max-width:var(--w-page);padding-inline:var(--s-6)}</code> + <code>minmax(19rem,1fr)</code>) → the six ids other than <code>wide-cap</code>.</li>
+<li><code>a paragraph rule merged with prose passes</code> (good with <code>main p{…}</code> replaced by <code>.prose,main p{max-width:var(--w-prose)}</code>, the merge Lightning CSS makes for identical rules) → <code>[]</code></li>
+<li><code>media queries in the source form pass</code> (good with <code>(min-width:40rem)</code> and <code>(min-width:64rem)</code>) → <code>[]</code></li>
+<li><code>a literal wide cap fails</code> (good + <code>.hero[data-astro-cid-x]{max-width:46rem}</code>) → <code>[&quot;wide-cap&quot;]</code></li>
+<li><code>a 46rem cap in pixels fails</code> (good + <code>.h{max-inline-size:736px}</code>) → <code>[&quot;wide-cap&quot;]</code></li>
+<li><code>small and relative caps pass</code> (good + <code>.d{max-inline-size:20rem}.i{max-width:100%}</code>) → <code>[]</code>
+<code>styleBlocks</code>: an HTML string with two <code>&lt;style&gt;</code> blocks (one with attributes, <code>&lt;style data-x&gt;</code>)
+and a <code>&lt;p&gt;</code> between them → the two blocks' contents, in order.
+RED evidence: <code>npx vitest run tests/layout.test.ts</code> fails with <code>Failed to load url ../scripts/layout-lib.mjs</code> (or Vite's &quot;Cannot find module&quot;) naming <code>tests/layout.test.ts</code>.</li>
+</ol>
+</li>
+<li><strong>Code:</strong> <code>scripts/layout-lib.mjs</code>, JSDoc-typed like <code>scripts/report-lib.mjs</code>:
+<ul>
+<li><code>export const LAYOUT_RULES</code> — <code>{ id: message }</code> for the seven ids: <code>page-capped</code>,
+<code>removed-token</code>, <code>no-gutter</code>, <code>gutter-steps</code>, <code>no-paragraph-measure</code>, <code>grid-min-too-wide</code>,
+<code>wide-cap</code>; each message says what is wrong and the fix in one line.</li>
+<li><code>export const PHONE_COLUMN_PX = 288</code> — 320 px phone minus two 16 px margins.</li>
+<li><code>export const READING_WIDTH_PX = 608</code> — the 38rem reading width.</li>
+<li><code>export function layoutFailures(css)</code> → sorted unique <code>string[]</code> of ids. Reads blocks with
+<code>/([^{}]+)\{([^{}]*)\}/g</code> (nested <code>@media</code> blocks yield their inner rules). <code>page-capped</code>: a
+block whose selector list has a selector with the class <code>.page</code> as a whole word
+(<code>/\.page(?![\w-])/</code>) sets <code>max-width</code> or <code>max-inline-size</code> to anything but <code>none</code>.
+<code>removed-token</code>: <code>/--w-(page|hero)\b/</code> anywhere. <code>no-gutter</code>: no <code>.page</code> block uses
+<code>var(--gutter)</code>. <code>gutter-steps</code>: any of <code>--gutter:1rem</code>, <code>--gutter:1.5rem</code>, <code>--gutter:2rem</code>
+missing (whitespace after the colon allowed). <code>no-paragraph-measure</code>: no block whose selector list (split on <code>,</code>, each part trimmed) has a
+part equal to <code>main p</code> sets <code>max-width</code> or <code>max-inline-size</code> to <code>var(--w-prose)</code>.
+<code>grid-min-too-wide</code>: a match of <code>/minmax\(\s*([\d.]+)(rem|px)\s*,/</code> above <code>PHONE_COLUMN_PX</code>
+(rem ×16); a first argument that is a function such as <code>min(…)</code>, or <code>0</code>, does not match.
+<code>wide-cap</code>: a <code>max-width</code> or <code>max-inline-size</code> whose value is a bare <code>rem</code> (×16) or <code>px</code>
+length above <code>READING_WIDTH_PX</code>, in any block (<code>%</code>, <code>none</code> and <code>var(…)</code> values are not
+lengths).</li>
+<li><code>export function extractStyleBlocks(html)</code> → <code>string[]</code>, the contents of each
+<code>&lt;style…&gt;…&lt;/style&gt;</code>.</li>
+</ul>
+</li>
+<li><strong>Values from data:</strong> none: each failure line is a rule id (string, from the <code>LAYOUT_RULES</code>
+keys) and its fixed message (string, <code>LAYOUT_RULES[id]</code>).</li>
+<li><strong>Prove it:</strong> <code>npx vitest run tests/layout.test.ts</code> passes (all 19 cases and the style-block
+case); <code>npm test</code> passes; <code>npm run check</code> 0 errors, 0 warnings (the repo has no separate lint
+script; <code>astro check</code> is its lint and type gate).</li>
+<li><strong>Guard tests:</strong> none.</li>
+<li><strong>Commit:</strong> <code>Add a layout check for page caps, margins and phone-width grids</code></li>
+</ul>
+<h3>Task 2 — Side margins instead of width caps (with #46)</h3>
+<ul>
+<li><strong>Repo and files:</strong> this repo. Change <code>scripts/verify-built-css.mjs</code>, <code>src/styles/tokens.css</code>,
+<code>src/styles/global.css</code>, <code>src/components/Hero.astro</code>, <code>src/layouts/ProseLayout.astro</code>,
+<code>src/pages/resume.astro</code>, <code>src/pages/404.astro</code>, <code>src/components/ClosingCta.astro</code>,
+<code>src/components/FeaturedProject.astro</code>, <code>src/components/scrolly/Scrolly.astro</code>,
+<code>src/components/ServiceList.astro</code>, <code>CLAUDE.md</code> (the <code>verify:css</code> list gains one line for the
+layout rules; the Visual design paragraph says the margin is <code>--gutter</code>). Uses
+<code>scripts/layout-lib.mjs</code>, <code>tests/layout.test.ts</code> and <code>tests/unit_test/layout_rules.json</code> from
+Task 1. Screenshots in <code>specs/003-full-width/screens/</code>.</li>
+<li><strong>Test first:</strong> the layout rules from Task 1 wired into <code>scripts/verify-built-css.mjs</code>, run
+against today's build: it gathers <code>dist/_astro/*.css</code> plus <code>extractStyleBlocks</code> of every
+<code>dist/**/*.html</code> into one string, calls <code>layoutFailures</code>, and adds one failure line per id with
+its <code>LAYOUT_RULES</code> message. Fixture: <code>tests/unit_test/layout_rules.json</code> (Task 1). RED evidence:
+<code>npm run build &amp;&amp; npm run verify:css</code> exits 1 and its output names <code>page-capped</code>,
+<code>removed-token</code>, <code>no-gutter</code>, <code>gutter-steps</code>, <code>no-paragraph-measure</code> and <code>grid-min-too-wide</code>.
+In the same step, before any CSS edit, take the &quot;before&quot; evidence from today's build:
+<code>task-2-resume-print-before.png</code> (print preview of <code>/resume/</code>) and the 320 px <code>scrollWidth</code> of
+<code>/</code> (328 expected).</li>
+<li><strong>Code:</strong>
+<ul>
+<li><code>tokens.css</code>: delete <code>--w-page</code> and <code>--w-hero</code>; add <code>--gutter: 1rem</code>, then
+<code>@media (min-width: 40rem) { :root { --gutter: 1.5rem } }</code> and
+<code>@media (min-width: 64rem) { :root { --gutter: 2rem } }</code> (the skill's 16 / 24 / 32 px;
+decision 13 keeps 32 px at every wider width).</li>
+<li><code>global.css</code>: <code>.page</code> drops <code>max-width</code> and <code>margin-inline: auto</code> (nothing is left to centre),
+uses <code>padding-inline: var(--gutter)</code>; add <code>main p { max-width: var(--w-prose); }</code>; <code>.prose</code> keeps
+its 38rem; <code>.thread::before</code> and <code>::after</code> use <code>inset-inline-start: calc(var(--gutter) / 2)</code>
+and the tick <code>inline-size: calc(var(--gutter) / 2)</code>; the print rule stays.</li>
+<li><code>Hero.astro</code>: drop both caps, the <code>.text</code> cap, and the scoped <code>.hero</code> rule's own
+<code>padding-inline</code> and <code>margin-inline</code> (scoped, they would outrank <code>.page</code>'s <code>--gutter</code>); the
+hero is a plain <code>.page</code> plus its block padding; the comment
+about 68rem / 72rem is replaced by one line on the shared margin; <code>.lede</code> loses its own cap.</li>
+<li><code>ProseLayout.astro</code> <code>.head</code>, <code>resume.astro</code> <code>.resume</code> (and its print comment),
+<code>404.astro</code> <code>.notfound</code>, <code>ClosingCta.astro</code> <code>.inner</code>, <code>FeaturedProject.astro</code> <code>.tagline</code>,
+<code>Scrolly.astro</code> <code>.step</code>: drop their <code>max-width</code>; paragraphs follow <code>main p</code>.</li>
+<li><code>ServiceList.astro</code>: <code>minmax(min(19rem, 100%), 1fr)</code> (#46).</li>
+</ul>
+</li>
+<li><strong>Existing behaviour:</strong> what the changed screens show today, and the named check for each (the
+repo has no render harness, as in phase 002, so a layout item is a named shot or a measured value).
+<ul>
+<li>Header: site name left, links right, current-section marker → <code>tests/nav.test.ts</code>;
+<code>task-2-landing-1440.png</code>; measured at 1440 px: the header bar's right padding edge is at
+1408 px (1440 − 32).</li>
+<li>Footer: its line and links → <code>task-2-landing-1440.png</code> (full page).</li>
+<li>Hero: eyebrow, headline, lede, the two buttons → <code>task-2-landing-1440.png</code>,
+<code>task-2-landing-320.png</code>; the drawing hidden below 960 px and shown from it → measured:
+<code>.motif</code> computed <code>display</code> is <code>none</code> at 959 px and <code>block</code> at 960 px.</li>
+<li>Thread line and tick after the hero; their entrance animation → <code>npm run verify:css</code> (the
+three animation rules); measured: <code>.thread::before</code> computed <code>left</code> is 8 px at 400 px,
+12 px at 700 px and 16 px at 1100 px, and its tick ends where the heading starts.</li>
+<li>&quot;What I do&quot; cards → <code>task-2-landing-1440.png</code> (three or more columns), <code>task-2-landing-320.png</code>.</li>
+<li>Selected work cards, figures, links → <code>tests/featured.test.ts</code>, <code>tests/facts.test.ts</code>,
+<code>task-2-landing-1440.png</code>.</li>
+<li>&quot;How I build&quot; scrolly on <code>/</code> and the ETP module on <code>/work/etp/</code>: sticky from 960 px, every
+node claimed → <code>tests/scrolly.test.ts</code>, <code>task-2-landing-1440.png</code>, <code>task-2-etp-2560.png</code>.</li>
+<li>About and the closing call to action → <code>task-2-landing-1440.png</code>.</li>
+<li><code>/how-i-build/</code> → <code>task-2-howibuild-1440.png</code>.</li>
+<li><code>/work/ellovia-vault/</code> → <code>task-2-vault-1440.png</code>, <code>tests/facts.test.ts</code>.</li>
+<li><code>/resume/</code>: Selected work, Experience and Skills grids → <code>task-2-resume-1440.png</code>.</li>
+<li>404 page: code, heading, lede, links → <code>task-2-404-1440.png</code>.</li>
+<li>Printed resume → <code>task-2-resume-print-before.png</code> against <code>task-2-resume-print.png</code>.</li>
+<li>Lighthouse 95+ and no broken links → CI (<code>quality.yml</code>).</li>
+</ul>
+</li>
+<li><strong>Prove it:</strong> <code>npm test</code> passes; <code>npm run check</code> 0 errors, 0 warnings; <code>npm run build</code> exit 0;
+<code>npm run verify:css</code> prints <code>ok</code>; <code>grep -rn &quot;w-page\|w-hero&quot; src</code> finds nothing.</li>
+<li><strong>Render check:</strong> values 16 px margin at 320 px, 32 px at 1440 and 2560 px; the reading width
+38rem. Sample data: the real content (the longest headline is the hero tagline; the most cards is
+&quot;What I do&quot;). Screenshots with the browser tools against <code>npm run preview</code>:
+<code>task-2-landing-320.png</code>, <code>task-2-landing-1440.png</code>, <code>task-2-landing-1440-dark.png</code>,
+<code>task-2-landing-2560.png</code>, <code>task-2-etp-2560.png</code> (at the architecture module),
+<code>task-2-resume-1440.png</code>, <code>task-2-howibuild-1440.png</code>, <code>task-2-vault-1440.png</code>,
+<code>task-2-404-1440.png</code>, <code>task-2-resume-print-before.png</code>, <code>task-2-resume-print.png</code>. At 320 px,
+<code>document.documentElement.scrollWidth</code> is 320 on <code>/</code>, <code>/how-i-build/</code>, <code>/resume/</code>, <code>/work/etp/</code>,
+<code>/work/ellovia-vault/</code> and the 404 page. Looked at before the task is done: nothing overlaps, is
+clipped or cut off; the print shot matches the &quot;before&quot; shot.</li>
+<li><strong>Commit:</strong> <code>Use side margins instead of page width caps; let service cards shrink at 320 px</code></li>
+</ul>
+<h2>Coverage</h2>
+<table>
+<thead>
+<tr>
+<th>Spec item</th>
+<th>Task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Step 1 (margins at 1440 px, no empty bands)</td>
+<td>Task 2 (code, Render check)</td>
+</tr>
+<tr>
+<td>Step 2 (hero headline wide, drawing right, lede at reading width)</td>
+<td>Task 2</td>
+</tr>
+<tr>
+<td>Step 3 (&quot;What I do&quot; across the width)</td>
+<td>Task 2</td>
+</tr>
+<tr>
+<td>Step 4 (sections, closing call to action out of its box)</td>
+<td>Task 2</td>
+</tr>
+<tr>
+<td>Step 5 (<code>/work/etp/</code>, <code>/resume/</code>, 404)</td>
+<td>Task 2</td>
+</tr>
+<tr>
+<td>Step 6 (320 px, no sideways scroll, 16 px margin; #46)</td>
+<td>Tasks 1 and 2 (<code>grid-min-too-wide</code>, Render check)</td>
+</tr>
+<tr>
+<td>Step 7 (print preview unchanged)</td>
+<td>Task 2 (Render check)</td>
+</tr>
+<tr>
+<td>Calls 1–2 (one home for margin and reading width; caps deleted)</td>
+<td>Tasks 1 and 2 (<code>removed-token</code>, <code>no-paragraph-measure</code>)</td>
+</tr>
+<tr>
+<td>Calls 3–12</td>
+<td>Task 2</td>
+</tr>
+<tr>
+<td>Appendix: inline style blocks hold caps too</td>
+<td>Tasks 1 and 2 (<code>extractStyleBlocks</code>)</td>
+</tr>
+<tr>
+<td>Appendix: built CSS is checked</td>
+<td>Tasks 1 and 2</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

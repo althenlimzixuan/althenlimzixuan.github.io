@@ -47,10 +47,14 @@
   --s-16: 4rem;
   --s-24: 6rem;
 
-  /* Layout */
+  /* Layout. Side margins, not width caps, decide where content stops
+     (decisions 7 and 13). --gutter is the page's side margin: 16 px here,
+     24 px from 40rem (640 px) and 32 px from 64rem (1024 px) — the
+     ui-ux-pro-max skill's responsive padding — and 32 px at every wider
+     width. The one width limit left is the reading width, on paragraphs
+     and the case-study reading column. */
+  --gutter: 1rem;
   --w-prose: 38rem;
-  --w-hero: 46rem;
-  --w-page: 68rem;
   --radius: 4px;
 
   /* Print — deliberately fixed, never theme-derived: a dark-mode reader
@@ -60,6 +64,16 @@
   --p-url: #444;
   --p-body: 11pt;
   --p-url-size: 9pt;
+}
+
+/* The side margin's steps. Breakpoints are literal: custom properties are
+   not valid inside @media conditions. */
+@media (min-width: 40rem) {
+  :root { --gutter: 1.5rem; }
+}
+
+@media (min-width: 64rem) {
+  :root { --gutter: 2rem; }
 }
 
 /* Palette — dark. Driven by the OS preference alone: there is no theme
