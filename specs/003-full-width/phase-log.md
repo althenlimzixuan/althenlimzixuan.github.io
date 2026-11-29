@@ -47,3 +47,15 @@ Code PR #51 opened (docs/003-full-width into dev). merge-check clean. CI running
 ## 2026-11-29 23:47 — CI green, review stage
 
 CI green on PR #51 (quality 3m34s, check 25s; quality run 46280035652). Stage code-review.
+
+## 2026-11-29 23:53 — Review round 1 fixed
+
+Review round 1 (all reviewers in parallel on 04e5108):
+
+- Codex code: none. Codex uiux: minor, F1 (narrow-screen scrolly diagram stays on step one) → parked in doc/later.md: existing progressive-enhancement design, not changed by this phase.
+- pal-review-code: minor, 2 → fixed: gutter-steps now ties 1.5rem and 2rem to their 40rem and 64rem media blocks; wide-cap now fails any max width it cannot prove within 38rem (ch, em, vw, min(), calc(), other custom properties).
+- pal-review-tests: minor, 4 → 1 fixed (caps in other forms, as above, with fixture cases); 2 parked in doc/later.md (verify-built-css wiring has no automated test; nested-page margin and eyebrow opt-out are guarded by render measurements only); 1 dismissed: `.page` matching `.x .page` or `.page:hover` is by design, any rule targeting the page frame counts.
+- pal-review-errors: minor, 5 → fixed: wide-cap (as above); print-only rules no longer satisfy no-gutter, gutter-steps or no-paragraph-measure; verify:css exits 1 with no HTML pages and runs the three animation checks on every inline style block too; a test that every expected rule id has a message. Parked: grid-min-too-wide reads only rem and px minimums. Dismissed: pooling across pages (the positive rules live in the shared stylesheet every page loads); the `files.length === 0` exit stays (the shared stylesheet is always emitted).
+- pal-review-ui: minor, 5 → 1 fixed by measurement: window 639/640 px gives 16/24 px margin, 1023/1024 px gives 24/32 px, no overflow at any; 1 parked (hero headline breaks at the hyphen at 1440 px); 3 dismissed: resume dividers full width and the 2560 px drawing distance are accepted in the spec and plan; `main p` at low specificity is by design so a label can opt out (the eyebrow does).
+- RED: 7 new fixture cases failed on the old checker (`a cap in ch fails`, `a cap in em fails`, `a cap inside min() fails`, `a cap from another custom property fails`, `a gutter step at the wrong breakpoint fails`, `a paragraph width only in print fails`, `a gutter only in print fails`). Two older cases now also expect wide-cap (`var(--w-hero)`, `var(--w-page)` are wide caps).
+- GREEN: tests/layout.test.ts 29 passed; `npm test` 209 passed, exit 0; `npm run check` 0 errors, 0 warnings; `npm run build` exit 0; `npm run verify:css` ok (2 stylesheets, 6 pages). Planted `animation:linear both reveal-in view()` into dist/404.html's inline styles: verify:css exit 1 naming `404.html <style> #2`; restored: ok.
