@@ -94,3 +94,7 @@ Promotion PR #48 (staging to main) opened as [HUMAN GATE]: the site is in produc
 
 Owner merged promotion PR #48 (merge commit 1ca2d65). Deploy to GitHub Pages run 46274702905: success. Smoke check on the live site: /, /work/ellovia-vault/, /work/etp/, /resume/ all 200; the Vault card is on /; the case study title is "Ellovia Vault"; "Family Password" appears nowhere; the resume lists Ellovia Vault. Local preview stopped (the staging teardown for this project). #37 already closed; F-013 and #37 cards moved to Shipped.
 Owner asked, at this stop, that PF run with no human gate on dev to staging and staging to main once the test passes: decision 12, harness.flow_overrides [auto-promote] in project.yaml, CLAUDE.md Workflow Overrides updated.
+
+## 2026-11-29 22:49 — Retro done, phase done
+
+Retro written by pal-retro (retro.md); 4 ideas filed as harness captures (01M8KWG1K1B6T61MZZ595Y5WC5, 01M8KWG1M7AJDN1V7CA0E6Q5Q3, 01M8KWG1NAB50MVJ9XF7GW5053, 01M8KWG1PDTPV036N4CCMS8VCA). Stage done; close-out PR next.
