@@ -1,0 +1,85 @@
+{
+  "description": "the landing page picks one lead project and lists the other featured projects under it (spec 002, question 1: A)",
+  "cases": [
+    {
+      "name": "the lead is the featured entry with the lowest order",
+      "kind": "split",
+      "input": {
+        "entries": [
+          { "id": "ellovia-vault", "data": { "featured": true, "order": 2, "metrics": [] } },
+          { "id": "etp", "data": { "featured": true, "order": 1, "metrics": [] } }
+        ]
+      },
+      "expected": { "lead": "etp", "others": ["ellovia-vault"] }
+    },
+    {
+      "name": "entries not featured are left out",
+      "kind": "split",
+      "input": {
+        "entries": [
+          { "id": "etp", "data": { "featured": true, "order": 1, "metrics": [] } },
+          { "id": "side-project", "data": { "featured": false, "order": 0, "metrics": [] } },
+          { "id": "ellovia-vault", "data": { "featured": true, "order": 2, "metrics": [] } }
+        ]
+      },
+      "expected": { "lead": "etp", "others": ["ellovia-vault"] }
+    },
+    {
+      "name": "others are sorted by order",
+      "kind": "split",
+      "input": {
+        "entries": [
+          { "id": "c", "data": { "featured": true, "order": 3, "metrics": [] } },
+          { "id": "a", "data": { "featured": true, "order": 1, "metrics": [] } },
+          { "id": "b", "data": { "featured": true, "order": 2, "metrics": [] } }
+        ]
+      },
+      "expected": { "lead": "a", "others": ["b", "c"] }
+    },
+    {
+      "name": "ties on order are broken by id",
+      "kind": "split",
+      "input": {
+        "entries": [
+          { "id": "zeta", "data": { "featured": true, "order": 1, "metrics": [] } },
+          { "id": "alpha", "data": { "featured": true, "order": 1, "metrics": [] } },
+          { "id": "mid", "data": { "featured": true, "order": 1, "metrics": [] } }
+        ]
+      },
+      "expected": { "lead": "alpha", "others": ["mid", "zeta"] }
+    },
+    {
+      "name": "no featured entry throws",
+      "kind": "split",
+      "input": {
+        "entries": [
+          { "id": "etp", "data": { "featured": false, "order": 1, "metrics": [] } }
+        ]
+      },
+      "expected": {
+        "throws": "No featured project found. At least one entry in src/content/projects must set featured: true."
+      }
+    },
+    {
+      "name": "metricValue finds a metric by its label",
+      "kind": "metric",
+      "input": {
+        "metrics": [
+          { "label": "Surfaces shipped", "value": "API, Android app" },
+          { "label": "State", "value": "Internal testing" }
+        ],
+        "label": "State"
+      },
+      "expected": { "value": "Internal testing" }
+    },
+    {
+      "name": "metricValue returns null when the label is missing",
+      "kind": "metric",
+      "input": {
+        "metrics": [{ "label": "Surfaces shipped", "value": "API, Android app" }],
+        "label": "State"
+      },
+      "expected": { "value": null }
+    }
+  ]
+}

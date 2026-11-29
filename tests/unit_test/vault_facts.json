@@ -1,0 +1,214 @@
+{
+  "description": "every Ellovia Vault fact the site states matches Vault's own docs as of 29 Nov 2026 (spec 002, Appendix A)",
+  "input": {},
+  "expected": {
+    "present": [
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "title: Ellovia Vault"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "role: Solo — product, API, mobile, infrastructure"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "period: 2026 — present"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "liveUrl: null"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "livePubliclyBrowsable: false"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "featured: true"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "order: 2"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "value: API, Android app"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "value: \"14\""
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "value: On the device"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "value: Internal testing"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "- PostgreSQL"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "- Cloud SQL"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "- libsodium"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "- Terraform"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "- Expo"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "## The problem"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "## What I built"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "## Decision 1"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "## Decision 2"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "## Decision 3"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "## Decision 4"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "## Honest limitations"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "The server holds only ciphertext, because every entry is encrypted on the phone, names included. That does not hold against a server that is itself taken over and hands out fake keys."
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "no master password"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "followed by a 72-hour security hold"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "Operator recovery is planned, not built"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "stay above the keyboard"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "Notify"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "Android only"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "independent security review"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "trusted contacts"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "redesign is under way"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "small group of family testers"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "not public yet"
+      },
+      {
+        "file": "src/pages/resume.astro",
+        "text": "<h3>Ellovia Vault</h3>"
+      },
+      {
+        "file": "src/pages/resume.astro",
+        "text": "href=\"/work/ellovia-vault/\""
+      },
+      {
+        "file": "src/pages/resume.astro",
+        "text": "href=\"/work/etp/\""
+      },
+      {
+        "file": ".lighthouserc.json",
+        "text": "http://localhost/work/ellovia-vault/"
+      },
+      {
+        "file": "src/pages/resume.astro",
+        "text": "<a href=\"/work/ellovia-vault/\">Read the case study →</a>"
+      }
+    ],
+    "absent": [
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "Family Password"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "Lim Family"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "Django"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "play.google.com"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "ellovia-vault.com"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "github.com"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "released"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "US$"
+      },
+      {
+        "file": "src/content/projects/ellovia-vault.mdx",
+        "text": "read-only"
+      },
+      {
+        "file": "src/pages/resume.astro",
+        "text": "Family Password"
+      },
+      {
+        "file": "src/pages/resume.astro",
+        "text": "Lim Family"
+      }
+    ]
+  }
+}

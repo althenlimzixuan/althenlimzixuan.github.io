@@ -1,13 +1,14 @@
 ---
 import { site } from '../data/site';
+import { currentState } from '../lib/nav';
 
 const { pathname } = Astro.url;
+// Work stands for every case study under /work/, not only the one it links to.
 const links = [
-  { href: '/work/etp/', label: 'Work' },
+  { href: '/work/etp/', label: 'Work', section: '/work/' },
   { href: '/how-i-build/', label: 'How I build' },
   { href: '/resume/', label: 'Resume' },
 ];
-const isActive = (href: string) => pathname === href;
 ---
 
 <header class="site-header no-print">
@@ -18,7 +19,7 @@ const isActive = (href: string) => pathname === href;
         {
           links.map((l) => (
             <li>
-              <a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}>
+              <a href={l.href} aria-current={currentState(pathname, l)}>
                 {l.label}
               </a>
             </li>
@@ -66,7 +67,7 @@ const isActive = (href: string) => pathname === href;
   }
 
   nav a:hover,
-  nav a[aria-current='page'] {
+  nav a[aria-current] {
     color: var(--c-fg);
     text-decoration: underline;
   }

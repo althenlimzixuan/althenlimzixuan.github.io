@@ -106,7 +106,7 @@ web or mobile work. Enforced instead, on every PR:
 
 | Collection | Source | Feeds |
 |---|---|---|
-| `projects` | `src/content/projects/*.mdx` | `/work/[slug]`, landing feature |
+| `projects` | `src/content/projects/*.mdx` | `/work/[slug]`, landing: the lead card and a compact card per other featured project (`src/lib/featured.ts`) |
 | `services` | `src/data/services.yaml` | Landing services section |
 | `experience` | `src/data/experience.yaml` | `/resume` timeline (empty = section hidden) |
 | `writing` | `src/content/writing/*.mdx` | Nothing yet; route added when wanted |
