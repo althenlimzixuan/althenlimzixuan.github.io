@@ -23,3 +23,14 @@ Plan written with superpowers writing-plans: 2 tasks, inline. Gate dry-runs done
 ## 2026-11-29 22:00 — Plan approved, building
 
 Plan review round 2: minor only (the Decision 3 heading wording change, noted for the PR body); minors applied, no re-review. Plan auto-approved, no plan stop. Build starts inline.
+
+## 2026-11-29 22:05 — Task 1 done
+
+Task 1 done (commit c91bcc8): the Ellovia Vault case study, its resume entry, and the new page in Lighthouse's list.
+
+- RED: `npx vitest run tests/facts.test.ts`, exit 1: 47 failed, among them `states "'title: Ellovia Vault'" in 'src/content/projects/ellovia-vault.mdx'` and every other vault_facts phrase (the file did not exist; the resume phrases were missing).
+- Planted sample: `Family Password Vault` added to the .mdx made `does not state "'Family Password'" in 'src/content/projects/ellovia-vault.mdx'` fail; line removed.
+- First GREEN run caught `states "'Notify'"`: the copy only had lower-case "notify"; the feature's name was added in What I built.
+- GREEN: `npm test` 143 passed, exit 0; `npm run check` 0 errors 0 warnings (1 hint, already there: the deprecated `z.string().url()` in schemas.ts), exit 0; `npm run build` exit 0, writes dist/work/ellovia-vault/; `npm run verify:css` ok.
+- Look: desktop and 400 px, no sideways scroll on /work/ellovia-vault/ or /resume/. The resume's two Selected work entries sat tight together; one scoped rule (`section p + h3`) spaces them, checked in the print view too. Screens in screens/task-1-*.png.
+- Copy check: every sentence read against Vault's PRD and ADRs; four sentences reworded to the source's own claims (the problem, Decision 2's reason, Decision 4's rule, the fake-key limit), one inferred sentence dropped.
