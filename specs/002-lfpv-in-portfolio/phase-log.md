@@ -11,3 +11,7 @@ Codex doc review: verdict minor, one wording finding (security claims read as ab
 Extend was not needed: Pal Center reads F-013 as the phase's lead feature from phase-state.yaml.
 Spec page: https://claude.ai/artifact/FAxopSaecttoTc9nDMoFLP, 3 questions.
 The decision is held (pal-work hold): the spec puts new public content about a product the owner's family uses on the site, so it never passes by default.
+
+## 2026-11-29 21:52 — Spec approved by the owner
+
+Owner answered in the session: "Accept and proceed". Every recommended answer stands: 1 A, 2 A, 3 A (decisions 9 to 11). Spec approved; test script copied to doc/features.yaml.

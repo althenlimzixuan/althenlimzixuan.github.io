@@ -1,6 +1,6 @@
 # 002 — Ellovia Vault on the portfolio
 
-- **Status:** Draft
+- **Status:** Approved (2026-11-29)
 - **Roadmap card:** F-013 — Ellovia Vault case study, with althenlimzixuan/althenlimzixuan.github.io#37 (the follow-up of Vault's "Screens move up for the keyboard")
 - **Vehicle:** phase
 
@@ -20,12 +20,11 @@
    this evening (decisions 92 to 107). It names no number that the redesign will change (four entry
    types, the Home screen layout), and says once that a redesign is under way. When the redesign
    ships, a short proof pass, like phase 001 for ETP, brings it up to date.
-5. Questions for you: **3**. Because this is public content about a product your family uses, the
-   decision is held for your own answer; it does not pass on the 1-hour default.
+5. Questions for you: **3**, answered 29 Nov: 1: A, 2: A, 3: A (`doc/decisions.md` 9 to 11).
 
 ## Questions for the owner
 
-Reply in one line, like "accept all" or "accept all except 2: B".
+Answered 29 Nov 2026 ("Accept and proceed"): **1: A**, **2: A**, **3: A**.
 
 1. **Where does Vault show on the landing page?** Options: A) a smaller second card under the ETP
    card in Selected work, with its tagline, state and a link; B) no landing card, only the resume
@@ -108,7 +107,8 @@ live link until its store listing is public.
    a recovery code with a 72-hour hold; a "Notify" alert carries no secret.
 7. Do: Read "Honest limitations" → Expect: Android only; not public yet; no independent security
    review of the encryption yet; it does not protect against a server that is itself taken over;
-   recovery through trusted contacts is not built; (with question 3: A) a redesign is under way.
+   recovery through trusted contacts is not built; a redesign is under way, so the screens will
+   change; it is in internal testing with a small group of family testers, naming no one.
 8. Do: Press Ctrl+F on the Vault page and search "Family Password" → Expect: no match (by design:
    the product's first name carried the family surname).
 9. Do: Open `/resume/` and read Selected work → Expect: Ellovia Vault appears under ETP, with

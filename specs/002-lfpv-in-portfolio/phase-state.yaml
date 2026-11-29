@@ -3,17 +3,19 @@ slug: lfpv-in-portfolio
 title: Ellovia Vault on the portfolio
 vehicle: phase
 bundle: {features: [F-013], issues: ["althenlimzixuan/althenlimzixuan.github.io#37"]}
-stage: spec-review
-waiting_on_owner: {kind: spec-review, since: "2026-11-29T21:49:29+08:00", link: "https://claude.ai/artifact/FAxopSaecttoTc9nDMoFLP", questions: 3}
+stage: planning
+waiting_on_owner: null
 approach: inline
 session: "PF-pickup-2026-11-29"
 tasks: {done: 0, total: 0}
 ci: none
 load_test: false
 codex: {spec: 1, code: 0, uiux: 0, skipped: []}
-gates: {spec_approved: null, plan_approved: null, signoff_merged: null, staging_test_done: null}
-last_progress_at: 2026-11-29T21:49:54+08:00
+gates: {spec_approved: "2026-11-29", plan_approved: null, signoff_merged: null, staging_test_done: null}
+last_progress_at: 2026-11-29T21:52:56+08:00
 notes:
   - "pickup claimed approved card #37 (LFPV follow-up); the site has no Vault content, so F-013 joins the bundle"
   - "extend not needed: Pal Center reads F-013 as the phase's lead feature from this file"
   - "spec decision held: public content about the family product, never by default"
+owner_stops:
+  - {kind: spec-review, since: "2026-11-29T21:49:29+08:00", answered: "2026-11-29T21:52:13+08:00", could_decide: false, via: owner}
