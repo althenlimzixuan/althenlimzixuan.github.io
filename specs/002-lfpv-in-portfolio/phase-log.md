@@ -44,3 +44,7 @@ Task 2 done (commit cba3df3): Ellovia Vault shows on / as a compact card under t
 - GREEN: the two files 122 passed; `npm test` 162 passed, exit 0; `npm run check` 0 errors 0 warnings; `npm run build` exit 0; `npm run verify:css` ok.
 - Look: desktop and 400 px, no sideways scroll (scrollWidth 385 at 400); both links in the compact card open /work/ellovia-vault/. Screens in screens/task-2-*.png.
 - CLAUDE.md content-model row updated for the landing cards.
+
+## 2026-11-29 22:12 — Build done, review started
+
+Code PR #45 open; CI green (quality and check). merge-check clean. Stage code-review. Settled-by-the-owner list added to the spec before Codex. screens.spec.ts: recorded skip, the repo has no Playwright set-up (as phase 001); task screenshots are in screens/.

@@ -142,6 +142,17 @@ Added or changed in this phase: no change. One new static page, built and served
   the Inbox): they are planned, not built.
 - Changing the landing page's About section or the resume's Profile paragraph.
 
+### Settled by the owner
+
+Decided by the owner (`doc/decisions.md`): not findings unless the code breaks one.
+
+- Decision 5: Postgres or MySQL in the skills list and services? → Both, side by side; Vault runs on Postgres.
+- Decision 6: Rename ETP on the site? → "ETP — Ellovia Trip Planner"; the /work/etp/ address stays.
+- Decision 8: A Vault case study, and the Ellovia brand? → Vault case study as F-013; the brand wording is F-014, its own card.
+- Decision 9: Where does Vault show on the landing page? → A smaller second card under the ETP card.
+- Decision 10: How much to say about who uses Vault today? → "In internal testing on Google Play with a small group of family testers; not public yet", naming no one.
+- Decision 11: Mention the Vault redesign? → One sentence under Honest limitations.
+
 ## Appendix
 
 <details>
