@@ -16,3 +16,7 @@ Owner answered in the session: "Accept all". Question 1: A (decision 13): 32 px 
 ## 2026-11-29 23:27 — Plan written, review started
 
 Plan written with superpowers writing-plans: 2 tasks, inline. Gate dry-runs done on a fresh build of dev (6 real hits, no false hit). pal-review-plan dispatched, round 1.
+
+## 2026-11-29 23:34 — Plan review round 1 fixed
+
+pal-review-plan round 1: major (2 major, 8 minor). All fixed in the plan: paragraph-rule match accepts a merged selector list (new fixture case); every existing-behaviour item has a named shot or measured value; scoped hero padding and margin removed; new wide-cap rule; gate rows for the grep, scrollWidth and print checks; fixtures use the built (width>=) media form; fresh print baseline; file lists and values line; case-study section rules flagged in the summary. Neither major changes what gets built. Round 2 dispatched.
