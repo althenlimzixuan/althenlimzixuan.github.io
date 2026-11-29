@@ -143,7 +143,7 @@
   label: need
   why: Ellovia Vault is the second Ellovia product and the site shows only ETP; a second case study is proof the owner ships more than one product.
   use_case: A prospect opens the Ellovia Vault case study and reads how it was built, with no live link until its store listing is public.
-  status: code-review
+  status: passed
   phase: "002"
   test_script:
     - {step: 1, do: "Open / and scroll to Selected work.", expect: "The ETP card, then a smaller Ellovia Vault card with its tagline, \"Internal testing\", and \"Read the case study →\"."}
@@ -156,7 +156,17 @@
     - {step: 8, do: "Press Ctrl+F on the Vault page and search \"Family Password\".", expect: "No match (by design: the product's first name carried the family surname)."}
     - {step: 9, do: "Open /resume/ and read Selected work.", expect: "Ellovia Vault appears under ETP, with \"Read the case study →\" opening /work/ellovia-vault/."}
     - {step: 10, do: "Open /work/etp/.", expect: "The ETP case study is unchanged, architecture walkthrough included."}
-  results: []
+  results:
+    - {date: "2026-11-29", env: local, step: 1, result: pass, note: "", issue: ""}
+    - {date: "2026-11-29", env: local, step: 2, result: pass, note: "owner passed all 10 steps together: pass all", issue: ""}
+    - {date: "2026-11-29", env: local, step: 3, result: pass, note: "owner passed all 10 steps together: pass all", issue: ""}
+    - {date: "2026-11-29", env: local, step: 4, result: pass, note: "owner passed all 10 steps together: pass all", issue: ""}
+    - {date: "2026-11-29", env: local, step: 5, result: pass, note: "owner passed all 10 steps together: pass all", issue: ""}
+    - {date: "2026-11-29", env: local, step: 6, result: pass, note: "owner passed all 10 steps together: pass all", issue: ""}
+    - {date: "2026-11-29", env: local, step: 7, result: pass, note: "owner passed all 10 steps together: pass all", issue: ""}
+    - {date: "2026-11-29", env: local, step: 8, result: pass, note: "owner passed all 10 steps together: pass all", issue: ""}
+    - {date: "2026-11-29", env: local, step: 9, result: pass, note: "owner passed all 10 steps together: pass all", issue: ""}
+    - {date: "2026-11-29", env: local, step: 10, result: pass, note: "owner passed all 10 steps together: pass all", issue: ""}
 - id: F-014
   name: Mention the Ellovia brand
   label: need

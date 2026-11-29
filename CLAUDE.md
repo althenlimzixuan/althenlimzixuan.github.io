@@ -49,8 +49,11 @@ phase flow; new work does not add to them.
 
 ## Workflow Overrides
 
-- **Production gate on `main`.** The site is live: a push to `main` deploys to GitHub Pages, so
-  `staging` → `main` is a `[HUMAN GATE]` PR the owner merges.
+- **`auto-promote` (decision 12, 2026-11-29).** The sign-off PR (`dev` → `staging`) and the ship
+  PR (`staging` → `main`) carry no `[HUMAN GATE]` and merge on their own once CI and the reviews
+  pass; the ship PR still waits for the owner's staging test to pass. The owner's words: "in
+  future run once the test passed, no need the human gate to merge into staging and master for
+  PF". A push to `main` still deploys the live site to GitHub Pages.
 - **Staging test on a local preview.** GitHub Pages has no staging site. The owner's staging test
   runs on `npm run build && npm run preview` from the `staging` branch.
 

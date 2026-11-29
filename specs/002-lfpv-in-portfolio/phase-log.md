@@ -73,3 +73,28 @@ Review rounds 2 and 3, and the reports.
 ## 2026-11-29 22:27 — Reports checked, merging code PR
 
 Report check (pal-review-tests): minor, 2 citation nits in summary.md, fixed. Reports pass. Code PR #45 updated with the review table; merging it, then the sign-off PR. Stage signoff.
+
+## 2026-11-29 22:32 — Sign-off PR opened
+
+Code PR #45 merged into dev (merge commit 55fdc97) after CI green and the merge guard. Sign-off PR #47 (dev to staging) opened; waiting for the owner.
+
+## 2026-11-29 22:37 — Signed off, ready for the owner test
+
+Owner merged sign-off PR #47 (merge commit acadccc). Single-repo: no component promotions; no qa_command. Stage staging-test, env local: origin/staging code equals the final code commit 9cfdd8a (no diff in src, public, scripts, config or packages), so the preview built from 9cfdd8a at http://localhost:4329/ serves staging. Pre-flight: preview answers 200 on /work/ellovia-vault/; free memory 3.6 GiB; no API, Docker, accounts or phones in this project.
+
+## 2026-11-29 22:41 — Staging test passed, shipping
+
+Owner staging test: "pass all", all 10 steps of F-013 passed (env local, preview of the staging code). F-013 passed. Reader check at ship: no warning (Pal Center 0.35.0 reads harness 1.9.0). Stage shipping.
+
+## 2026-11-29 22:42 — Promotion PR opened
+
+Promotion PR #48 (staging to main) opened as [HUMAN GATE]: the site is in production, so the owner merges it (Workflow Overrides). Waiting for the owner.
+
+## 2026-11-29 22:48 — Shipped and live, auto-promote set
+
+Owner merged promotion PR #48 (merge commit 1ca2d65). Deploy to GitHub Pages run 46274702905: success. Smoke check on the live site: /, /work/ellovia-vault/, /work/etp/, /resume/ all 200; the Vault card is on /; the case study title is "Ellovia Vault"; "Family Password" appears nowhere; the resume lists Ellovia Vault. Local preview stopped (the staging teardown for this project). #37 already closed; F-013 and #37 cards moved to Shipped.
+Owner asked, at this stop, that PF run with no human gate on dev to staging and staging to main once the test passes: decision 12, harness.flow_overrides [auto-promote] in project.yaml, CLAUDE.md Workflow Overrides updated.
+
+## 2026-11-29 22:49 — Retro done, phase done
+
+Retro written by pal-retro (retro.md); 4 ideas filed as harness captures (01M8KWG1K1B6T61MZZ595Y5WC5, 01M8KWG1M7AJDN1V7CA0E6Q5Q3, 01M8KWG1NAB50MVJ9XF7GW5053, 01M8KWG1PDTPV036N4CCMS8VCA). Stage done; close-out PR next.
