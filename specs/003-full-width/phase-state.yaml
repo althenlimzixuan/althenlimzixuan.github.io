@@ -7,12 +7,12 @@ stage: planning
 waiting_on_owner: null
 approach: inline
 session: "PF-pickup-2026-11-29-2"
-tasks: {done: 0, total: 0}
+tasks: {done: 0, total: 2}
 ci: none
 load_test: false
 codex: {spec: 1, code: 0, uiux: 0, skipped: []}
 gates: {spec_approved: "2026-11-29", plan_approved: null, signoff_merged: null, staging_test_done: null}
-last_progress_at: 2026-11-29T23:22:43+08:00
+last_progress_at: 2026-11-29T23:27:59+08:00
 notes:
   - "pickup claimed approved card F-011 (Approved to run); first of three approved cards, F-012 and F-014 wait"
   - "#46 (320 px sideways scroll) joins the bundle: same CSS rule as the width change"
