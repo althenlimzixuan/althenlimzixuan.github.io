@@ -32,7 +32,6 @@ const { title, description, eyebrow, lede } = Astro.props;
 <style>
   .head {
     padding-block: var(--s-16) var(--s-8);
-    max-width: var(--w-hero);
   }
 
   .eyebrow {
@@ -42,6 +41,9 @@ const { title, description, eyebrow, lede } = Astro.props;
     text-transform: uppercase;
     color: var(--c-muted);
     margin-block-end: var(--s-4);
+    /* A one-line label, not running text: it is exempt from the paragraph
+       reading width, which would otherwise wrap a long role line. */
+    max-width: none;
   }
 
   .lede {

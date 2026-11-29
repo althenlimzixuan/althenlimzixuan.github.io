@@ -65,13 +65,13 @@ import { site } from '../data/site';
   /* Scoped to screen only: Astro compiles this as `.resume[data-astro-cid-*]`
      (specificity 0,2,0), which would otherwise outrank the unscoped
      `.page { max-width: none; padding: 0 }` print override in global.css
-     (specificity 0,1,0) regardless of media query, leaving the resume
-     clamped to --w-hero with screen padding when printed. Wrapping in
-     `@media not print` removes this rule from the print cascade entirely
-     so the sitewide print override applies unopposed. */
+     (specificity 0,1,0) regardless of media query, leaving the resume with
+     screen padding when printed. Wrapping in `@media not print` removes this
+     rule from the print cascade entirely so the sitewide print override
+     applies unopposed. The resume has no width cap: like every page, it runs
+     between the side margins, and its paragraphs keep the reading width. */
   @media not print {
     .resume {
-      max-width: var(--w-hero);
       padding-block: var(--s-16);
     }
   }

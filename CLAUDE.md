@@ -167,6 +167,12 @@ Hard-won details, all measured rather than assumed:
   All three are asserted against `dist/` by `scripts/verify-built-css.mjs`, and
   each assertion was verified by reintroducing the exact broken CSS and
   watching it fail.
+
+  The same script also checks the **layout rules** (`scripts/layout-lib.mjs`,
+  phase 003) against every built stylesheet and every page's inline
+  `<style>` block: no width cap on `.page` or wider than 38rem, `--gutter` on
+  the page frame with its three steps, `main p` at the reading width, and no
+  grid column minimum wider than a 320 px phone leaves.
 - **The metric-matched fallbacks in `fonts.css` are load-bearing.** Their
   `size-adjust` / `ascent-override` numbers were extracted from the upstream
   TTFs' `head`/`hhea`/`OS/2` tables, not guessed. They are what keeps CLS at 0
@@ -208,7 +214,13 @@ in it animates, so it needs no JavaScript and has no failure mode.
 ## Visual design
 
 Token *values* (palette, type scale, spacing) live in `src/styles/tokens.css`
-— changing a colour, size or spacing step touches that file only. The
+— changing a colour, size or spacing step touches that file only.
+**Side margins, not width caps** (decisions 7 and 13): every page runs the
+full screen width inside `--gutter` (16 px, 24 px from 640 px, 32 px from
+1024 px), set once on `.page`; a `.page` nested in another adds no second
+margin. The one width limit is the 38rem reading width, on `main p` and the
+`.prose` column, set once in `global.css`; a one-line label that is a `<p>`
+opts out with `max-width: none`. Do not add a page or section width cap. The
 section-heading composite is centralised in `src/styles/global.css` as
 `.rule-head` (opt in by class) and `.prose-body h2` (descendant selector,
 because MDX output carries no class of ours; it deliberately drops the

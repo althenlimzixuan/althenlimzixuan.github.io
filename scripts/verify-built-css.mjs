@@ -18,6 +18,7 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { LAYOUT_RULES, extractStyleBlocks, layoutFailures } from './layout-lib.mjs';
 
 const dir = 'dist/_astro';
 
@@ -94,6 +95,19 @@ for (const file of files) {
   }
 }
 
+// 4. Layout: side margins, not width caps (phase 003). Read as one stylesheet
+//    across the whole build, because Astro inlines small pages' CSS into
+//    their HTML: a cap there never reaches dist/_astro/.
+const pages = readdirSync('dist', { recursive: true }).filter((f) => String(f).endsWith('.html'));
+const builtCss = [
+  ...files.map((f) => readFileSync(join(dir, f), 'utf8')),
+  ...pages.flatMap((p) => extractStyleBlocks(readFileSync(join('dist', String(p)), 'utf8'))),
+].join('\n');
+
+for (const id of layoutFailures(builtCss)) {
+  failures.push(`layout ${id}: ${LAYOUT_RULES[id]}`);
+}
+
 if (failures.length > 0) {
   console.error(
     'verify-built-css FAILED:\n' + failures.map((f) => `  - ${f}`).join('\n'),
@@ -101,4 +115,6 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log(`verify-built-css: ok (${files.length} stylesheet(s) checked)`);
+console.log(
+  `verify-built-css: ok (${files.length} stylesheet(s) and ${pages.length} page(s) checked)`,
+);
