@@ -1,0 +1,141 @@
+---
+title: Ellovia Vault
+tagline: A shared, encrypted place for a family's logins, run by the family together.
+role: Solo — product, API, mobile, infrastructure
+period: 2026 — present
+stack:
+  - Go
+  - Gin
+  - Wire
+  - GORM
+  - PostgreSQL
+  - Cloud SQL
+  - Redis
+  - React Native
+  - Expo
+  - TypeScript
+  - libsodium
+  - Terraform
+  - Cloud Run
+liveUrl: null
+livePubliclyBrowsable: false
+status: active
+featured: true
+order: 2
+metrics:
+  - label: Surfaces shipped
+    value: API, Android app
+  - label: Delivery phases
+    value: "14"
+  - label: Encryption
+    value: On the device
+  - label: State
+    value: Internal testing
+---
+
+## The problem
+
+Elderly parents hold many logins they rarely use: email, internet banking,
+ATM card PINs. Today they find them in one of two ways. A stack of paper at
+home, which can be lost, read by anyone who finds it, and is often out of date.
+Or a phone call to one of their children, which works only when a child picks
+up and knows the answer.
+
+Ellovia Vault is a family password manager for both ends of that call: the
+parent who is not confident with technology, and the adult child who helps
+them, often on a WhatsApp call. A family runs one shared vault together, and
+the service that stores it is designed so that it cannot read what is inside.
+
+## What I built
+
+Two surfaces, built solo:
+
+- **API** — Go with Gin, Wire for dependency injection, GORM over PostgreSQL
+  on Cloud SQL, and Redis. Deployed to Cloud Run, with the infrastructure in
+  Terraform.
+- **Android app** — React Native on Expo, in TypeScript, with libsodium doing
+  every piece of encryption on the phone.
+
+What it does today: sign-in with a passkey, shared vaults with roles, reading
+entries offline, approving a new phone from the old one, over-the-air app
+updates, and Notify a member, which asks another member to look at a record. Because the people
+typing are often parents not confident with technology, on a small phone the
+field you type in and its button stays above the keyboard instead of
+disappearing behind it.
+
+Fourteen delivery phases are done. As with ETP, the stack is the least
+interesting part; four decisions shaped the rest.
+
+## Decision 1 — the server holds only ciphertext
+
+The server holds only ciphertext because every entry is encrypted on the phone, names included; this does not hold against a server that is itself taken over and hands out fake keys.
+
+Each person has an account key pair, and its private half exists in the clear
+only on their own phones, behind the phone's biometrics or PIN. Each vault has
+its own key, sealed once for every member. An entry is encrypted whole: its
+name and type as well as its fields. So the server knows that an entry exists,
+who changed it and when, and how big it is. It does not know what the entry is
+called, what kind of entry it is, or what it holds.
+
+That protects against the two things a family should worry about: a leaked
+database, and a curious operator. A leaked copy of the database is a pile of
+ciphertext.
+
+## Decision 2 — no master password
+
+The people this app is for are elderly, and they forget passwords. A master
+password is also the one thing that cannot be reset when the service cannot
+read the vault.
+
+So there is no master password. A person signs in with their email and a
+passkey, which the phone unlocks with a fingerprint or PIN they already use
+every day. Google sign-in exists for convenience at sign-up, and it never
+unlocks the vault: knowing someone's Google account is not enough to read their
+entries.
+
+## Decision 3 — recovery without the operator
+
+End-to-end encryption makes recovery hard: if the operator cannot read your
+vault, the operator cannot hand it back to you either. Vault offers three ways
+back in, and none of them goes through the operator:
+
+- a backup of the account key protected by the passkey itself;
+- approving a new phone from the old one, by scanning a QR code;
+- a 40-digit recovery code, followed by a 72-hour security hold, during which
+  the account owner is alerted and can report "This wasn't me".
+
+The hold is the point. A stolen recovery code alone does not open a vault
+straight away; it starts a clock the real owner can stop. Operator recovery is planned, not built, and so is recovery through trusted contacts.
+
+## Decision 4 — built for the helper on the call
+
+Most of the time the helper is not in the same room. They are on a call, and
+they need the parent to open one particular record.
+
+So a member can notify another member about a specific record. The
+notification carries the sender's name and an opaque reference, and nothing
+else: no entry name and no secret. The same rule covers emails and logs: none
+of them ever carries a secret or an entry name.
+
+## What it looks like
+
+<div class="note">
+  Ellovia Vault is in internal testing on Google Play with a small group of
+  family testers. It is not public yet, so there is no link to it.
+</div>
+
+A walkthrough will be added here once the app is public.
+
+## Honest limitations
+
+- **Android only.** The iOS app is parked until the product is more stable.
+- **It is not public yet.** It runs on Google Play's internal testing track
+  only.
+- **No independent security review of the encryption yet.** The design uses
+  libsodium and no home-made cryptography, and an independent review is planned
+  before release.
+- **It does not protect against a server that is itself taken over.** A
+  server under an attacker's control could hand out a fake key when someone is
+  invited, a phone is approved or an account is recovered.
+- **Recovery through trusted contacts is not built.**
+- **A redesign is under way**, so the screens will change.
