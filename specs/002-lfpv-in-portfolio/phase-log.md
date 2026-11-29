@@ -89,3 +89,8 @@ Owner staging test: "pass all", all 10 steps of F-013 passed (env local, preview
 ## 2026-11-29 22:42 — Promotion PR opened
 
 Promotion PR #48 (staging to main) opened as [HUMAN GATE]: the site is in production, so the owner merges it (Workflow Overrides). Waiting for the owner.
+
+## 2026-11-29 22:48 — Shipped and live, auto-promote set
+
+Owner merged promotion PR #48 (merge commit 1ca2d65). Deploy to GitHub Pages run 46274702905: success. Smoke check on the live site: /, /work/ellovia-vault/, /work/etp/, /resume/ all 200; the Vault card is on /; the case study title is "Ellovia Vault"; "Family Password" appears nowhere; the resume lists Ellovia Vault. Local preview stopped (the staging teardown for this project). #37 already closed; F-013 and #37 cards moved to Shipped.
+Owner asked, at this stop, that PF run with no human gate on dev to staging and staging to main once the test passes: decision 12, harness.flow_overrides [auto-promote] in project.yaml, CLAUDE.md Workflow Overrides updated.
