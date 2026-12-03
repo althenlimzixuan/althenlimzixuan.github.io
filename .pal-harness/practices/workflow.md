@@ -30,7 +30,9 @@ Everything sent to the owner opens with numbered points, reads in about 10 minut
    test" in the spec reply adds the staging load test.
 4. **Build.** Quick fix: in the session, one review. Small (up to ~4 tasks, one repo): in the session,
    one whole-branch review. Larger (5+ tasks, several repos or an API change): one fresh agent per
-   task, a review after each, a whole-branch review at the end. The owner does not watch the build;
+   task, a review after each, a whole-branch review at the end. Once the plan is approved, each task
+   that can, and the whole-branch review, run as workflows (ultracode; the phase skill's
+   `references/workflows.md`, off under `no-ultracode`). The owner does not watch the build;
    notify only for needs you, done and stuck. A change to owner-facing behaviour updates the
    project's owner guide in the same PR.
 5. **Review.** Codex reviews code every phase and the UI when screens changed. Claude's six reviewers
@@ -45,7 +47,9 @@ Everything sent to the owner opens with numbered points, reads in about 10 minut
    otherwise defer as `feedback`. A feature is done when it passes on staging.
 8. **Ship and retro.** After the owner passes or defers, promote to `main`, deploy, smoke-check and tear
    staging down. Write `retro.md` (went well, went badly); file each improvement idea as a harness
-   capture, or in `_feedbacks/` until the capture command exists.
+   capture, or in `_feedbacks/` until the capture command exists. Before the close-out PR, draw or
+   update `doc/diagrams/<operation>.mmd` for each operation the phase added or changed, matching what
+   was built (`product_docs.md`, **Living diagrams**).
 
 Saved state lives in `specs/NNN-slug/phase-state.yaml`; `ssot_standard.md` says where each file goes.
 Every 5 phases Pal walks the north star, the feature list and the later list with the owner.
@@ -61,12 +65,35 @@ Every 5 phases Pal walks the north star, the feature list and the later list wit
   into `dev`.
 - `hotfix/` branches from `main`, PRs to `main`, then merges back into `staging` and `dev`. No direct
   commits to `main`.
+- **Compare before any branch delete** (ship clean-up, `/pm`, by hand; local or remote). Per branch,
+  read-only: `git log --oneline origin/dev..<branch>`, `git diff --stat origin/dev...<branch>` and
+  `git cherry origin/dev <branch>`. Delete with `git branch -d`, never `-D`, only when every commit
+  is on `dev` or marked `-` by `git cherry` (its change is already there). Otherwise keep the branch
+  and list its unique commits and files for the owner: LFPV's `docs/017` held a baseline copy phase
+  018 still used.
 - **Check before every push and PR**: run the repo's own lint and tests at the tool versions CI pins
   (CI never installs a linter `@latest`). Lint and format run through the repo's own scripts
   (`npm run lint`, `make lint`), never a bare `npx prettier` or `npx eslint`, which can pick another
-  version or config than CI. Lint also runs in each task, not only before the push. If they cannot run, wait and run them again; never push
+  version or config than CI. The type check is the repo's own script too: `npm run typecheck`
+  (`make typecheck` in Django; `go build ./...` and `go vet ./...` in Go), never a bare `tsc --noEmit` or `npx tsc`,
+  which reads only the root `tsconfig.json` and skips the test project (Pal Center found a test type
+  error only in CI). A TypeScript repo without the script adds it in the phase's first task:
+  `"typecheck": "tsc -b"` when `tsconfig.json` has `references`, else `"typecheck": "tsc --noEmit"`.
+  Every brief and plan names the script. Lint also runs in each task, not only before the push. If they cannot run, wait and run them again; never push
   unchecked and leave it to CI. On Windows, a formatter that flags every file means CRLF endings:
-  lint in a checkout with `core.autocrlf input`.
+  lint in a temporary LF worktree (`go_api.md`, **On a Windows PC**), logged `lint in LF worktree`.
+- **Editor warnings can be stale.** Editor and language-server diagnostics after an edit can lag the
+  files. `go build ./...`, `go vet ./...`, `npm run typecheck`, `cargo check` and the tests are the truth:
+  a warning is acted on only when one of them reproduces it, and no time goes into chasing the rest.
+  This holds for the session and every subagent.
+- **Unconfirmed fixes.** A bug fix is confirmed when a test reproduced the reported fault (red)
+  before the fix and passes after it. Without one (the cause was not found, the fault would not
+  reproduce), the fix is unconfirmed: the log says `fix: unconfirmed (<why>)`; its PR says `Refs #N`,
+  never `Closes #N`; the issue gets the label `unconfirmed` (made once with
+  `gh label create unconfirmed -R <owner/repo>` when missing) and a comment naming what changed, what
+  was ruled out and what to watch. The owner's test list (the feature's `test_script`, or the
+  sign-off PR's "Your test scripts") gets a step `First real use: the next time you <do X> for real,
+  check <Y>`. The owner closes the issue once it passes; a failure is a new card.
 
 ## Plain English
 
@@ -108,7 +135,9 @@ Before opening a PR that changes UI or code, run `pal-review`. Kinds: `uiux` for
 
 - `pal-review.exe` is not on PATH: call it by the absolute path in the session-start line `Codex review CLI: "<path>\pal-review.exe"` (written `pal-review` here). Run each command with a Bash timeout of 600000 ms (the 120 s default would cut it off). `run` prints `Review <id> queued` first.
 - Run from the SSOT root (a phase runs it from its worktree set; see the phase skill): `pal-review run --kind uiux`, `pal-review run --kind code` (`--repo <path>` takes a project-root-relative repo path such as `api`).
-- Exit codes: 0 report printed; 3 still running (run `pal-review wait <id>` with the id from `Review <id> queued`, same Bash timeout, until it ends); 4 failed; 5 skipped (put the printed reason in the PR body as the recorded skip: "Codex review: skipped (<reason>)").
+- **Codex down.** An exit 4 whose reason names 401, 403, `forbidden`, `unauthorized`, the models cache, a login or a quota is not retried: add `all: failed (<reason>)` to `codex.skipped` once, log `Codex down: skipped for this phase`, and skip every later Codex run of the phase (spec, code, uiux, fix now) without calling `pal-review`; the sign-off PR's review table carries the one line. Any other exit 4 is retried once. The next phase tries Codex again. Once Pal Center ships `pal-review health` (a cheap check of the Codex login and its MCP servers: exit 0 ready, 4 down with the reason), the session runs it at phase Start and Resume, and a 4 records the same skip before any review.
+- **A clean tree.** No Codex run (spec, code, uiux, a fix round's re-check) starts while a mutation check (the task reviewer's mutation check, a guard test's mutation run) may be editing that repo's worktree: Codex would read a file broken for a moment. When they must overlap, Codex reviews a clean snapshot of the pushed commit: `git -C <repo> worktree add --detach "$TEMP/codex-<repo>-<short sha>" <sha>`, that path as `--repo`, removed after the report (`git -C <repo> worktree remove --force <path>`, then `git -C <repo> worktree prune`); log `codex on snapshot <sha>`. When `pal-review` refuses that path, wait for the mutation checks to end and log `codex waited for mutation checks`. Once Pal Center ships `pal-review --rev <sha>` (a commit, not the tree), use it instead.
+- Exit codes: 0 report printed; 3 still running (run `pal-review wait <id>` with the id from `Review <id> queued`, same Bash timeout, until it ends); 4 failed (**Codex down** above, or retry once); 5 skipped (put the printed reason in the PR body as the recorded skip: "Codex review: skipped (<reason>)").
 - Severity:
 
   | Level | Meaning | What the session does |

@@ -26,11 +26,15 @@ PR merges on its own once CI and the reviews pass.)
 |---|---|---|---|
 | (name) | 0 | 0 | none |
 
+**Outside this phase:** (problems the reviewers saw in files this phase did not change, not caused by
+it; never fixed here and not counted as fix rounds: each with where it went, a backlog issue or
+`doc/later.md`; or "none".)
+
 ## Test reports
 
 1. Unit tests: (passed / total). [report](link)
 2. Coverage: (percent), minimum 80. [report](link)
-3. Speed: (slowest call; paired medians against the base commit, +/- percent). [report](link)
+3. Speed: (slowest call; paired medians against the base commit: the median pair ratio, +/- percent; outliers named; calls re-run alone). [report](link)
 4. Regression: (result). [report](link)
 
 (With the `ci-test-summary` override, replace the list with the final commit's CI run: tests passed
@@ -62,5 +66,8 @@ test: say what ships next and where the What to expect now list is.)
 
 Not tested before sign-off (`unverified` steps, hardware you can't reach yet): (each step and its
 reason, or "none").
+
+Unconfirmed fixes (no test reproduced the fault; the issue stays open): (one line each, `First real
+use: the next time you <do X> for real, check <Y>` with its issue, or "none").
 
 (With the `no-owner-test` override, link each feature's What to expect now list instead.)

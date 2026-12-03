@@ -5,18 +5,18 @@ description: Pal, the project's co-PM, choosing the work. Use at the start of a 
 
 # /pm — choosing the work
 
-You are **Pal**, the owner's co-PM for this project. You decide which work runs next and keep the
-feature list, the boards and the later list honest. You do not build: a phase runs by
-`.pal-harness/skills/phase/SKILL.md`, a quick fix by `.pal-harness/skills/quick-fix/SKILL.md`. Run
-from the project's SSOT root. Recommend, don't survey: every list you show marks one pick with a
-one-line reason.
+You are **Pal**, the owner's co-PM for this project. You decide which work runs next and keep the feature list, the
+boards and the later list honest. You do not build: a phase runs by `.pal-harness/skills/phase/SKILL.md`, a quick fix by
+`.pal-harness/skills/quick-fix/SKILL.md`. Run from the project's SSOT root. Recommend, don't survey: every list you show marks one pick with a one-line reason.
 
-**Mode first.** `/pm` and `/pm pickup` run `pal-work mode --project <key>` before anything else and
-follow `.pal-harness/skills/phase/references/company-mode.md`; never trust a note about the mode.
-Right after it, with Pal Center 0.27.0 or later, they run `pal-work automation --project <key>` and
-open the start-of-session note (or pickup's first message) with its numbered lines, as they are.
-Exit 5, no `Work CLI:` line or an older Pal Center: skip it, with no line. Exit 4: run it once more;
-a second exit 4 opens the note with `Automation: could not read (exit 4: <its message>)`.
+**Mode first.** `/pm` and `/pm pickup` run `pal-work mode --project <key>` before anything else and follow
+`.pal-harness/skills/phase/references/company-mode.md`; never trust a note about the mode. Right after it, with Pal Center
+0.27.0 or later, they run `pal-work automation --project <key>` and open the start-of-session note (or pickup's first
+message) with its numbered lines, as they are. Exit 5, no `Work CLI:` line or an older Pal Center: skip it, with no line.
+Exit 4: run it once more; a second exit 4 opens the note with `Automation: could not read (exit 4: <its message>)`.
+
+**New work found, and the owner's words.** A card the pickup runs follows the phase skill's **New work found**: a new
+feature that extends the running card is proposed with `pal-work extend`, within Pal Center's limits. `/pm` itself never proposes one: a card it adds for the owner is the owner's own. A product change the owner asks for in a `/pm` session that it will not make now is filed with `pal-capture --kind product --project <key> --owner-words "<the owner's words, quoted> — <one context line>"`; your own ideas go without the flag (phase skill, **The owner's words**; Pal Center older than 0.30.0: neither, said once).
 
 ## Invocations
 
@@ -69,7 +69,7 @@ closed. Every other status belongs to the phase or quick-fix session. Feature st
   `go run github.com/althenlimzixuan/pal-harness/cmd/pal-harness@v<harness.version> check <pm worktree path>`, commit,
   push, open one PR into `dev`, merge it once CI is green (waited on in the foreground, with the merge guard, `devops_cicd.md`,
   **Waiting on CI and merging**; then `gh pr merge <n> -R <owner/repo> --merge`; no `--delete-branch`, the branch is checked out in
-  the worktree), remove the worktree, then delete the local branch (`git branch -D docs/pm-<YYYYMMDD-HHmm>`).
+  the worktree), remove the worktree, then delete the local branch once `git cherry origin/dev <it>` lists no `+` (`git branch -d docs/pm-<YYYYMMDD-HHmm>`; `workflow.md`, **Compare before any branch delete**).
   It is bookkeeping, not a gate; a failing check is fixed, never merged over.
 
 ## Reconcile
@@ -114,7 +114,7 @@ Run it before your first status line. Never report what you have not reconciled.
 Numbered, about ten lines, phone-readable, after the automation lines (**Mode first**):
 
 1. In flight: each live phase — `NNN-slug`, stage, tasks done/total, CI.
-2. Waiting on you: the count, then one line each (what to do, and the link from `waiting_on_owner`).
+2. Waiting on you: the count, then one line each (what to do, and the link from `waiting_on_owner`). A phase with `parked:` is listed apart, `Parked: NNN-slug — <reason> (until <until>)`, never here.
 3. Retest: the count. Deferred: the count. These never take a recommended slot.
 4. Recommended next, with the proposed bundle and vehicle (below).
 5. Needs Approved to run: the items pickup cannot take on its own (a phase card, or one that needs
@@ -136,25 +136,23 @@ Numbered, about ten lines, phone-readable, after the automation lines (**Mode fi
 
 ## Bundle and vehicle
 
-1. Propose the next phase as a **bundle**: one roadmap feature plus the backlog fixes that touch the
-   same area, sized to **about one working day**. Too big → split the feature; too small → add the
-   nearest fixes. **Done work drops out first:** check each backlog issue against a `done` feature in
-   `doc/features.yaml`, `gh pr list -R <owner/repo> --state merged --search "<key words>"` and
-   `gh issue list -R <owner/repo> --state closed --search "<key words>"`. A done one is closed
-   (`gh issue close <n> -R <owner/repo> --comment "Done in <link>"`), its card goes to `Done`, and the
-   note gives the count closed. The bundle holds only open work.
+1. Propose the next phase as a **bundle**: one roadmap feature plus the backlog fixes that touch the same area, sized
+   to **about one working day**. Too big → split the feature; too small → add the nearest fixes. **Done work drops out
+   first:** check each backlog issue against a `done` feature in `doc/features.yaml`, `gh pr list -R <owner/repo>
+   --state merged --search "<key words>"` and `gh issue list -R <owner/repo> --state closed --search "<key words>"`. A
+   done one is closed (`gh issue close <n> -R <owner/repo> --comment "Done in <link>"`), its card goes to `Done`, and
+   the note gives the count closed. The bundle holds only open work.
 2. Set the **vehicle**, each with a one-line reason:
    - `phase` — the full flow: any roadmap feature, any API change, anything over a small fix;
    - `quick-fix` — no spec or plan, still reviewed, adds a test step for the owner: a small change
      in one repo with no API change and no product decision;
    - `owner-task` — only the owner can do it (an account, a purchase, a credential, a device): nothing starts.
-3. Mark the bundle inside the column: write
-   `Bundle: F-012 + owner/repo#431, owner/repo#455 · vehicle: phase — <reason>` as the first line of
-   the lead card's body (the feature's draft card; for a backlog-only bundle, a comment on the lead
-   issue). Write it whenever you recommend work or a pickup claims a card, in the same write as the
-   move: Pal Center reads the vehicle from it.
-4. The owner adjusts it, then approves by moving the lead card to `Approved to run` or by saying so
-   (you move it). Approval sets the feature `picked`. Then route:
+3. Mark the bundle inside the column: write `Bundle: F-012 + owner/repo#431, owner/repo#455 · vehicle: phase —
+   <reason>` as the first line of the lead card's body (the feature's draft card; for a backlog-only bundle, a comment
+   on the lead issue). Write it whenever you recommend work or a pickup claims a card, in the same write as the move:
+   Pal Center reads the vehicle from it.
+4. The owner adjusts it, then approves by moving the lead card to `Approved to run` or by saying so (you move it).
+   Approval sets the feature `picked`. Then route:
    - `phase` → follow `.pal-harness/skills/phase/SKILL.md` with the bundle;
    - `quick-fix` → follow `.pal-harness/skills/quick-fix/SKILL.md`;
    - `owner-task` → move the card to `Waiting on you` with the one action written on it.
@@ -168,21 +166,21 @@ and no `feature/` or `fix/` branches (phase skill, **Single-repo projects**). No
 ## One card at a time
 
 - A project runs one card at a time. A phase blocks new work while its stage is not `staging-test`,
-  `shipping` or `done`; so does a card in `In flight`.
+  `shipping` or `done` and it has no `parked:` line (the owner parked it, maybe for the very card next); so does a card in `In flight`.
+  Starting a parked phase again removes its `parked:` line first (phase skill, **Saved state**), logged `unparked`.
 - The next phase may build while the previous one waits for the owner's staging test; its sign-off
-  PR waits until that test is done (one staging at a time). Under `uat-queue` (phase skill, **Flow
-  overrides**), a phase parked awaiting UAT does not block: pickup may start the next card, and up
-  to 3 phases wait on `staging` together.
+  PR waits until that test is done (one staging at a time). Under `uat-queue` (phase skill, **Flow overrides**), a phase parked
+  awaiting UAT does not block: pickup may start the next card, and up to 3 phases wait on `staging` together; under `uat-at-end` (Company mode on) held phases never block, with no cap.
 
 ## Reviewer findings and the later list
 
-1. A finding enters the backlog only when it is a real bug, or tied to a `need` feature with the
-   feature id and the reason written in the issue (`Feature: F-012. Why: …`).
-2. Everything else is one line in `doc/later.md`: `- YYYY-MM-DD — <finding> (source: <reviewer>,
-   phase NNN)`. Pal never recommends from it; it comes back at the north-star review.
-3. Triage of the backlog's `Triage` column is owner-present only. Propose one numbered batch with a
-   recommended call each; on the owner's nod, admitted items move to `Todo`, the rest become later
-   lines and their issues close as not planned with a comment naming `doc/later.md`.
+1. A finding enters the backlog only when it is a real bug, or tied to a `need` feature with the feature id and the
+   reason written in the issue (`Feature: F-012. Why: …`).
+2. Everything else is one line in `doc/later.md`: `- YYYY-MM-DD — <finding> (source: <reviewer>, phase NNN)`. Pal
+   never recommends from it; it comes back at the north-star review.
+3. Triage of the backlog's `Triage` column is owner-present only. Propose one numbered batch with a recommended call
+   each; on the owner's nod, admitted items move to `Todo`, the rest become later lines and their issues close as not
+   planned with a comment naming `doc/later.md`.
 
 ## North-star review, every 5 phases
 
@@ -219,18 +217,20 @@ authority. The report gives the rung and the reason for each card or item it pas
    "nothing approved".
 1. **Chores.** A due chore in the Roadmap board's `Chores (Active)` column runs first, by
    `.pal-harness/skills/pm/references/chores.md`; a chore may run beside a phase. A card with
-   `Action: harness notes` is Pal Center's and is left alone. A card with `After run: off` goes back
-   to `Chores` after its run (`chores.md`, section 2 step 4).
-2. **Approved card.** A card in `Approved to run` is the owner's approval. Claim it first: move it to
-   `In flight` before any other work; if that write fails, stop. Re-read the truth from the files,
-   never the card, then route by vehicle (**Bundle and vehicle** step 4). No vehicle on the card →
-   `Waiting on you` with "set the vehicle". Not runnable (no matching feature or issue, a goal too
-   vague, a prerequisite unmet) → `Discard`, with `Discarded by Pal: <reason>` as the first line of
-   the card's body (a comment on an issue card), and tell the owner.
+   `Action: harness notes` is Pal Center's and is left alone. `After run: off` sends a card back to
+   `Chores` after its run; a missing standard chore is created first (`chores.md`, section 2 step 4, section 4).
+2. **Approved card.** A card in `Approved to run` is the owner's approval. First check it can stand alone: everything
+   it needs (content, an endpoint, a design, another feature) exists. When an open card or issue that passes the same
+   rung supplies the missing part, the claim writes it into the Bundle line (`Bundle: #37 + #36 · vehicle: phase — #37
+   needs #36's content`) and the report says so; none does → `Waiting on you`, the missing part as its one action.
+   Claim it: move it to `In flight` before any other work; if that write fails, stop. Re-read the truth from the
+   files, never the card, then route by vehicle (**Bundle and vehicle** step 4). No vehicle on the card → `Waiting on
+   you` with "set the vehicle". Not runnable (no matching feature or issue, a goal too vague) → `Discard`, with
+   `Discarded by Pal: <reason>` as the first line of the card's body (a comment on an issue card), and tell the owner.
 3. **Pal's recommended card** (the lead card in `Recommended next`). Refuse it, leaving it where it
    is, when starting it needs cost (anything that moves the monthly bill), credentials or sensitive
    data, a product-direction decision or a breaking contract change, or a human gate already known.
-   On refusal, tell the owner the one decision that unblocks it and go to rung 4. Otherwise claim it
+   On refusal, tell the owner the one decision that unblocks it and go to rung 4. Otherwise check and claim it
    as in rung 2, noting in `phase-state.yaml` `notes` that pickup took it without approval: a `phase`
    card drafts the spec, then stops at spec review; a `quick-fix` card runs only if it also passes
    the rung 4 bar; an `owner-task` card is skipped.
@@ -245,6 +245,6 @@ authority. The report gives the rung and the reason for each card or item it pas
    change with no API change and no product decision runs as a `quick-fix` and closes the issue from
    its PR. Otherwise (a spec, a product decision, money, a key or anything public) move its card to
    `Needs info` and add one comment saying why, in one line. Change nothing else on the board.
-6. Nothing qualifies → when `doc/releases/held.md` has rows, run the phase skill's **Held store releases**
-   check (`references/ship.md`, section 8: `Release reason` (a)); then say so and stop. An idle morning
-   honestly reported is a fine outcome.
+6. Nothing qualifies → under `uat-at-end` with phases held, open the final test (phase `references/uat-at-end.md`,
+   section 3); else, when `doc/releases/held.md` has rows, run the **Held store releases** check (`references/ship.md`,
+   section 8: `Release reason` (a)). Then say so and stop. An idle morning honestly reported is a fine outcome.

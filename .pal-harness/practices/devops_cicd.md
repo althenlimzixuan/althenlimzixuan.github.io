@@ -7,7 +7,7 @@ Every repository must pass all stages on a PR's final commit before it merges:
 | Stage | Go API | Next.js Web | React Native |
 |---|---|---|---|
 | Lint | `golangci-lint` | ESLint + Prettier check | ESLint |
-| Type check | `go build ./...` | `tsc --noEmit` | `tsc --noEmit` |
+| Type check | `go build ./...` | `npm run typecheck` | `npm run typecheck` |
 | Unit tests + coverage | `make test` (80% gate) | `jest` (80% gate) | `jest` (80% gate) |
 | Integration tests | `make test-int` | — | — |
 | Generated code | `make wire` then `git diff --exit-code` (a stale `wire_gen.go` fails) | — | — |
@@ -48,6 +48,15 @@ No stage may be skipped; the one exception is a job whose fingerprint already pa
      code: `0` every check passed or was skipped → merge; `8` still running → back to step 1; `1` a
      check failed → read the run (**Read a red run before fixing it**). The spending-limit case below
      keeps its local-evidence rule.
+     **A merge that landed during a GitHub outage.** A `gh pr merge` that failed or timed out while
+     GitHub was down, leaving the PR open and dirty (`mergeStateStatus` `DIRTY`, `mergeable`
+     `CONFLICTING`): `git -C <repo> fetch origin`, then
+     `git -C <repo> merge-base --is-ancestor <PR head sha> origin/<base>`. Exit 0: the merge landed;
+     find it (`git -C <repo> log --merges --ancestry-path <head>..origin/<base> --format=%H -1`), close
+     the PR with `gh pr close <n> -R <owner/repo> --comment "Merged as <sha> during the GitHub outage
+     on <date>; GitHub left this PR open."` and each issue it closes with the same comment, and log
+     `outage merge: PR <n> closed, merged as <sha>`. Never merge it again or push to it. Exit 1: not
+     merged, a real conflict (the phase's `references/review.md`, **Merge check first**).
   4. **`ci:` values.** `phase-state.yaml` `ci:` is only `green`, `red`, `running` or `none`
      (`pal-harness check` rejects anything else). Exit 8 is written `running`; never `pending`.
   5. **One runner, one queue.** When a repo's heavy jobs run on the self-hosted runner
@@ -62,11 +71,21 @@ No stage may be skipped; the one exception is a job whose fingerprint already pa
         M = 20 × N / R;
      2. a branch with an open PR gets one push per round: all of the round's fixes, in every repo,
         committed locally and pushed together (step 0 already holds state and log pushes). Pushes
-        before a PR opens start no CI (the `pull_request` trigger) and go on as usual.
+        before a PR opens start no CI (the `pull_request` trigger) and go on as usual;
+     3. **Runner preflight.** Before a phase's first push that starts CI, the session runs
+        `pal-harness runner check` once and logs its last line (`runner check: N runners, Git Bash
+        first`). It reads each runner service's folder on this PC and checks that its `.env` puts
+        Git Bash first on `PATH`, with no byte-order mark; without it, every `shell: bash` step runs
+        `C:\Windows\System32\bash.exe`, the WSL launcher. Exit 1 prints the fix for each runner:
+        an owner handover in an admin PowerShell, never a session task, and the push waits for the
+        owner's "done" and a passing re-check. Exit 2 is logged `runner check: not available (<why>)`.
 - **The CI gate:** every repo with a code CI starts its `.github/workflows/ci.yml` from
   `.pal-harness/templates/ci.yml`. Its `gate` job calls the harness's reusable `ci-gate.yml`, which
   first runs `pal-harness utf8` (a tracked text file that is not UTF-8 makes the gate, and so the
-  run, red; save the file as UTF-8), then runs `pal-harness fingerprint` over the paths each job reads; a job whose fingerprint already
+  run, red; save the file as UTF-8; a script with a literal non-ASCII range turns it red too, below;
+  a binary file is never read as text: a NUL byte anywhere in it, a binary extension such as `.pdf`,
+  `.png`, `.woff2`, `.apk` or `.sqlite`, or `.gitattributes` marking it `binary` or `-text`, so a
+  test PDF needs no forced NUL byte), then runs `pal-harness fingerprint` over the paths each job reads; a job whose fingerprint already
   passed (recorded by `ci-mark.yml` as `refs/ci-passed/<job>/<fingerprint>`) is skipped. So
   docs-only and `specs/**` changes, the push after a merge and promotions do not run the suite
   again. The concurrency group (`cancel-in-progress: true`) cancels the older run when a newer push
@@ -80,27 +99,68 @@ No stage may be skipped; the one exception is a job whose fingerprint already pa
     keeps a job's fingerprint.
   - The SSOT repo's `ssot` check runs on every push, `specs/**` included: it validates
     `phase-state.yaml` and runs on GitHub's machines, not the owner's PC.
+- **Non-ASCII ranges from code points.** A script that matches or bans a non-ASCII range (an emoji
+  ban in a lint script, a test for stray symbols) builds the range from code points:
+  `String.fromCodePoint(0x1F300)` in JavaScript and TypeScript (with the `u` flag on the RegExp),
+  `chr(0x1F300)` in Python, `rune(0x1F300)` in Go. The Write and Edit tools turn a backslash-u escape
+  into the literal character, so an escape written in source arrives as a literal emoji, which
+  breaks or silently changes the range (surrogate halves in a JavaScript class without `u`).
+  `pal-harness utf8` reports each tracked `.js .ts .tsx .mjs .cjs .py .sh .ps1 .go` file holding a
+  `[…]` range whose two ends are literal non-ASCII characters:
+  `<file>:<line>: non-ASCII range: build it from code points`, exit 1, so the CI gate turns red.
 - **Free memory before heavy runs:** before the test reports, a full test run (the full check before
-  the PR, a fix round's check), `make lint`, `make mock`, a release or native build (Tauri, local Gradle or EAS, Docker) or an
-  app install on a phone (`pal-harness` is run as `.pal-harness/practices/ssot_standard.md` says).
+  the PR, a fix round's check), `make lint`, `make mock`, a release or native build (Tauri, local Gradle or EAS, Docker), an
+  app install on a phone, or a QA run (`harness.qa_command`, the `QA checks:` command such as `npm run qa`)
+  (`pal-harness` is run as `.pal-harness/practices/ssot_standard.md` says).
+  Every QA run (the QA pass and a task's `QA checks:` run) starts with `pal-harness mem --wait 9m` in
+  the foreground, which returns at once when memory is fine. The session never starts one while an
+  agent it dispatched is running tests (an implementer, a reviewer's mutation check, the reports): it
+  waits for that agent's report first. A QA run the 580 s `timeout` ends (exit 124) while
+  `pal-harness mem` reports under 2 GiB is a run cut short by low memory (step 4), never a failure.
   Every heavy command (mock, lint, test, build) runs in the foreground with a Bash timeout of
-  600000 ms, never `run_in_background`:
+  600000 ms, never `run_in_background` (a long native build or `npm ci` runs as a job: **Long builds.**
+  below; it needs `pal-harness mem --min 4GiB`):
   1. run `pal-harness mem` (exit 0: at least 2 GiB available);
   2. under the minimum (exit 1): stop what the session started and no longer needs (an emulator, an
-     old dev server, Metro from another checkout), then run `pal-harness mem --wait 9m` in the
-     foreground (Bash timeout 600000 ms); it re-checks every 30 seconds;
+     old dev server, Metro from another checkout), never a protected one, then run
+     `pal-harness mem --wait 9m` in the foreground (Bash timeout 600000 ms); it re-checks every 30
+     seconds. During a staging test (`stage: staging-test`), or whenever the owner says they are
+     testing, the servers the owner tests on (the local stack, runserver, Metro, the emulator or the
+     phone link) are **protected**, named in the log when the test starts (the phase's
+     `references/staging-test.md`, section 3). Still short after freeing the rest: ask the owner in one
+     line (`Memory is at <free>. May I stop <name>? It is the one you are testing on.`), or go on to
+     step 3. Never stop a protected server unasked;
   3. still under: run anyway and write `low memory: <free> free before <run>` in the log. It is not
      an owner stop. Exit 2 (a platform it cannot read) is noted in the log, and the run goes on.
   4. **A run cut short by low memory** (killed, or no exit code of its own) is run again, never pushed over:
      lint is run again; `make test` is re-run one package group at a time with `GOFLAGS=-p=1`,
-     retrying only the group that was cut; a stopped `make mock` falls back to
+     retrying only the group that was cut, and a heavy package (`testing.md`, **heavy**) always runs
+     alone with `pal-harness mem` before it; a stopped `make mock` falls back to
      one mock per changed interface (`--name <Interface>` with `--all=false` and `--dir <its package folder>`),
-     as `go_api.md` (**Mocks.**) says.
+     as `go_api.md` (**Mocks.**) says. A QA run cut short (killed, no exit code of its own, or a
+     crashed browser or worker) runs `pal-harness mem --wait 9m`, then re-runs once, at once and
+     without asking, only the unfinished steps with one worker (Playwright `--last-failed --workers=1`;
+     with another runner, the steps with no screenshot yet). The log says
+     `low memory: QA re-run N steps`. A second cut is a failed run. A run Claude Code itself stops for low memory
+     is a run cut short: it re-runs on its own as above, never an owner stop.
   5. **Jest exit `0xC0000142` on Windows** (exit code 3221225794 or -1073741502: a process that
      could not start) counts as a run cut short by low memory: run `pal-harness mem --wait 9m`, then
      re-run only the failed suites (`npx jest <their paths> --maxWorkers=2`). Log
      `process-start failure: re-ran N suites`; it is not a fix round. The same suites failing the
      same way again are re-run with `--maxWorkers=1`; a third time is a real failure.
+- **Long builds.** A command expected to pass 9 minutes, such as a local native build (Gradle,
+  `expo run:android`, `eas build --local`, a Tauri release build) or `npm ci` with no cache, runs as a
+  detached job, so the 600 s foreground limit cannot cut it mid-compile. Every other heavy command
+  stays `timeout 580` in the foreground.
+  1. `pal-harness mem --min 4GiB` first (the steps above when short);
+  2. `pal-harness job start --log "$TEMP/<name>.log" --dir <folder> -- <command>` (the log outside every
+     repo, so the tree stays clean) prints `job: started <pid>` at once; the job outlives the Bash call;
+  3. `pal-harness job wait --for 9m <log>` in the foreground (Bash timeout 600000 ms) prints the log's
+     last lines: exit 0 done; 1 the command failed (read the tail); 3 still running, so run
+     `job wait` again; 4 ended with no exit code. Never `run_in_background`, Monitor or a sleep loop;
+  4. exit 4, or an exit 1 whose tail says the machine is out of memory, is a run cut short by low
+     memory: free memory, `mem --wait 9m`, start the job again. A second time, Gradle runs with
+     `--max-workers=2`. The log says `job: <command> exit N`.
 - **Read a red run before fixing it** (`gh run view <id> -R <owner/repo>`). A job that never started
   because of the spending limit or a billing problem is not a code failure and not a fix round:
   1. run the repo's CI commands locally on the PR's head (the checks of `workflow.md`, **Check before
@@ -121,6 +181,11 @@ No stage may be skipped; the one exception is a job whose fingerprint already pa
      as steps 1 to 3 above say (note `ci blocked: <sign> outage; local CI green`). A green local run
      counts as the PR's CI for the merge gates.
 
+  **Lint timeout.** A golangci-lint job red only on `Timeout exceeded` (it reported no issue) is not
+  a code failure and not a fix round: `gh run rerun <run-id> -R <owner/repo> --failed` once, watched
+  as above, logged `lint timeout: re-ran`. A second timeout is a finding: raise the CI value of
+  `LINT_TIMEOUT` (`go_api.md` **golangci-lint**) in the same PR.
+
   This holds for every CI watch: build, fix now, quick fix, sign-off and ship. A failure with no
   outage sign is read and fixed as usual.
 - **Self-hosted runners:** a repo that runs out of free minutes moves its heavy jobs (Windows,
@@ -130,25 +195,38 @@ No stage may be skipped; the one exception is a job whose fingerprint already pa
   - **Two jobs at once (owner-run, once per repo).** One runner takes one job at a time, so a run
     with several Windows jobs waits on itself (about 35 minutes in Pal Center phase 023). A second
     runner on the same PC, in its own folder, named `pal-pc-2` with the same custom label, takes the
-    next job beside the first; `WINDOWS_RUNNER` is unchanged. It installs a Windows service, so it is
-    a handover, run by the owner in an admin PowerShell:
+    next job beside the first; `WINDOWS_RUNNER` is unchanged. Its service runs as the first runner's
+    account, so its jobs see the same tools (with no account it runs as Network Service, which has
+    none of them). It installs a Windows service and needs that account's password, so it is a
+    handover, run by the owner in an admin PowerShell:
 
     ```powershell
     New-Item -ItemType Directory C:\actions-runner-2; Set-Location C:\actions-runner-2
     Expand-Archive C:\actions-runner\actions-runner-win-x64-<version>.zip .   # the zip already there
     $t = gh api -X POST repos/<owner/repo>/actions/runners/registration-token --jq .token
-    .\config.cmd --unattended --url https://github.com/<owner/repo> --token $t --name pal-pc-2 --labels pal-pc --work _work --runasservice
+    $a = (Get-CimInstance Win32_Service -Filter "Name like 'actions.runner.%'" | Select-Object -First 1).StartName
+    $p = [Net.NetworkCredential]::new('', (Read-Host "Password for $a" -AsSecureString)).Password
+    .\config.cmd --unattended --url https://github.com/<owner/repo> --token $t --name pal-pc-2 --labels pal-pc --work _work --runasservice --windowslogonaccount $a --windowslogonpassword $p
+    $m = [Environment]::GetEnvironmentVariable('Path','Machine')
+    [IO.File]::WriteAllText('C:\actions-runner-2\.env', "PATH=C:\Program Files\Git\bin;C:\Program Files\PowerShell\7;$m`n", (New-Object Text.UTF8Encoding $false))
+    Restart-Service (Get-Service "actions.runner.*.pal-pc-2").Name
     ```
 
-    `gh api repos/<owner/repo>/actions/runners` then lists both online. Two jobs share the PC's
+    The last three lines put Git Bash first on the new runner's `PATH` (the `.env` file, written
+    without a byte-order mark, is read when its service starts): without them its bash steps run
+    the WSL launcher and fail before the build (Pal Center PR #254). After the owner's "done", the
+    session runs `pal-harness runner check`, which must print `runner check: N runners, Git Bash
+    first`, and `gh api repos/<owner/repo>/actions/runners` lists both online. Two jobs share the PC's
     memory: a run that fails on low memory while both runners are busy is re-run once; a second such
     failure means the owner stops the `pal-pc-2` service, and the queue goes back to one runner.
 - **Bot PRs get CI:** a workflow that opens a PR with `GITHUB_TOKEN` gets no CI, since GitHub starts
   no workflow for it. So `ci.yml` has `workflow_dispatch:`, and the bot workflow (with
   `actions: write`) runs `gh workflow run ci.yml --ref <branch>` after opening the PR;
   `workflow_dispatch` is the one event `GITHUB_TOKEN` may start. A dispatched run skips the
-  `pull_request`-only Windows and macOS jobs; a session that finds such a PR closes and reopens it
-  (`build.md`, section 2), which runs them all.
+  `pull_request`-only Windows and macOS jobs; a session that finds such a PR (no checks, or a latest
+  run ending `action_required`) closes and reopens it (`build.md`, section 2), which runs them all,
+  and adds the dispatch step to the bot workflow when it lacks one. `templates/ci.yml` ends with the
+  step to copy.
 
 ## Branch & Merge Strategy
 
@@ -168,6 +246,25 @@ No stage may be skipped; the one exception is a job whose fingerprint already pa
 - Image tagged with Git SHA: `registry/api:${GITHUB_SHA}`
 - `docker-compose.yml` for local dev: API + MySQL + Redis + migration runner
 - `docker/compose/observability.yml` for local Grafana stack (optional, not required for dev)
+
+- **One stack per folder.** The owner's checkout and each session's worktree set run their stacks side
+  by side, and a component folder has the same name in both (`api`), so Compose's default project name
+  is the same. A local stack is keyed by its checkout:
+  1. The Compose project name is never fixed (no `name:` in the compose file, no `container_name:`, no
+     fixed `-p`). The stack's script sets `COMPOSE_PROJECT_NAME` from the checkout: the project key and
+     the checkout or set folder (`ea-ea-1-api`), so two checkouts never share containers or volumes.
+  2. A host port comes from an env var with a default (`${API_PORT:-8080}`). A session whose port is
+     taken uses another through that variable; it never stops the owner's stack.
+  3. A file the code or a script writes goes inside the repo, a fresh folder in the OS temp folder, or a
+     path keyed by the checkout; never a fixed path in the home folder or on a drive.
+  4. **Start it with `pal-harness stack up`** in the folder that holds the compose file. A published host
+     port that something outside the stack already holds (another project's `my-redis` on 6379) is
+     dropped from the host for this run (the service is still reached inside the stack's network) and
+     named: `stack: dropped host port 6379 of redis (held by my-redis)`. A held port the phone needs
+     (`doc/devices.yaml` `ports:`, or `--keep`) stops it with exit 1 before anything starts: free it or
+     set its port variable (item 2). Never improvise the drop by hand.
+
+  `pal-review-code` check 13 and the task reviewer flag a breach as major.
 
 ## Environment Variables
 
@@ -191,6 +288,34 @@ No stage may be skipped; the one exception is a job whose fingerprint already pa
   `gcloud auth application-default login` (once per PC, or when it has expired),
   `terraform init -backend-config=backend.hcl` when the folder has no `.terraform/` yet, then the
   `plan` and `apply` with the exact `-var-file`, and names the GCP project ID
+- **Owner handovers for cloud set-ups** (Terraform, Firebase, gcloud, a console):
+  1. **a branch check first:** `git -C <folder> switch <branch>`, `git -C <folder> pull`, then
+     `git -C <folder> branch --show-current` printing `<branch>`;
+  2. **the shell named** above each owner-run block. The default is `Command Prompt`, the owner's
+     shell: `%TEMP%`, `%USERPROFILE%`, backslash paths, `type`, `findstr`, `del`, `^` to continue a
+     line, `&&` to chain. `admin PowerShell` only for a step that needs it (the runner set-up). A block
+     never mixes shells and never uses a Git Bash-only command (`tr`, `tail`, `head`, `od`, `base64`,
+     `sed`, `grep`, `$HOME`, `export`). The session's own commands stay in Git Bash;
+  3. **Production secrets** are the owner's: every change to a production secret (add a version,
+     disable, destroy or rotate one, set a new secret, in Secret Manager, GitHub, EAS or a store) is an
+     owner-run step in the plan's **Owner-run commands**, never a session task, since auto mode refuses
+     it. The step names the shell and the exact command with a placeholder for the value (never the
+     value itself), and the check the session runs after the owner's "done" (`gcloud secrets versions
+     list <name> --project <id>`, `gh secret list -R <owner/repo>`). **A value is checked before it
+     is stored:** the owner saves it in Notepad to a file outside every repo (`%TEMP%\secret.txt`),
+     runs `pal-harness secret check` with the value's shape (`--url --scheme rediss --port` for a
+     Redis address), and only on its success (`&&`) stores the file
+     (`gcloud secrets versions add <name> --data-file=%TEMP%\secret.txt --project <id>`,
+     `gh secret set <name> -R <owner/repo> < %TEMP%\secret.txt`), then `del %TEMP%\secret.txt`. The
+     check refuses a space, a line break, stray text, a missing scheme or port, and never prints the
+     value. The session's check after it reads `gcloud secrets versions list <name> --project <id>
+     --limit 3` and confirms the newest enabled version is the one expected (one above the latest
+     before the step): `secret <name>: version N is latest, as expected`. Anything else is an owner
+     step to disable the wrong version;
+  4. **Console prerequisites** before the first `apply`, each with its console link and how to tell it
+     is done: terms to accept (Firebase, Play Console), billing linked, each API to enable, an
+     organisation policy. The session checks each one it can read (`gcloud services list --enabled
+     --project <id>`) before the handover.
 
 **Next.js Web + Admin**:
 - Vercel (default, regardless of backend cloud)

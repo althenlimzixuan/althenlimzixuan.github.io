@@ -16,9 +16,9 @@ permissions:
   contents: read
 jobs:
   gate:
-    uses: althenlimzixuan/pal-harness/.github/workflows/ci-gate.yml@v1.12.1
+    uses: althenlimzixuan/pal-harness/.github/workflows/ci-gate.yml@v1.22.0
     with:
-      version: 1.12.1
+      version: 1.22.0
       # One line per job: "<job>: <every path it reads>" (code, build files, lint config, a
       # contract copy its drift check compares). .github/workflows/ci.yml is always included.
       jobs: |
@@ -34,8 +34,10 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+      # make lint reads LINT_TIMEOUT, 15m when CI is set (go_api.md, golangci-lint).
       - run: make lint
       - run: go build ./...
+      # make test passes -timeout $(TEST_TIMEOUT), 20m when CI is set (go_api.md, make targets).
       - run: make test
       - name: Generated code drift
         run: |
@@ -44,13 +46,33 @@ jobs:
   # A heavy Windows job may run on the self-hosted runner: set the repository variable
   # WINDOWS_RUNNER to its label (devops_cicd.md, **Self-hosted runners**), with
   #   runs-on: ${{ vars.WINDOWS_RUNNER || 'windows-latest' }}
+  # and, as its first step, so a runner without Git Bash first on PATH fails at once and plainly
+  # (devops_cicd.md, **One runner, one queue** step 3, pal-harness runner check):
+  #   - name: Git Bash check
+  #     shell: bash
+  #     run: |
+  #       case "$(uname -s)" in MINGW*|MSYS*) echo "bash: Git Bash ($(uname -s))" ;;
+  #         *) echo "::error::bash is not Git Bash: put Git Bash first on the runner's PATH (pal-harness runner check)"; exit 1 ;;
+  #       esac
   # Records each job that passed, so the same files are not tested again.
   mark:
     needs: [gate, api]
     if: ${{ !cancelled() && needs.gate.result == 'success' }}
     permissions:
       contents: write
-    uses: althenlimzixuan/pal-harness/.github/workflows/ci-mark.yml@v1.12.1
+    uses: althenlimzixuan/pal-harness/.github/workflows/ci-mark.yml@v1.22.0
     with:
       fingerprints: ${{ needs.gate.outputs.fingerprints }}
       results: ${{ toJSON(needs) }}
+# A workflow that opens or updates a PR with GITHUB_TOKEN (an Expo drift or dependency bot) starts
+# no CI for it, so it starts this file by hand (devops_cicd.md, **Bot PRs get CI**). In that
+# workflow, give the job
+#   permissions:
+#     actions: write
+#     contents: write
+#     pull-requests: write
+# and, after the step that opens or updates the PR:
+#   - name: Start CI on the PR
+#     run: gh workflow run ci.yml --ref <the PR's branch>
+#     env:
+#       GH_TOKEN: ${{ github.token }}

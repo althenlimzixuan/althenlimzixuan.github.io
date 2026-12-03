@@ -175,6 +175,23 @@ const apiFetch = async (path: string, options?: RequestInit) => {
 
 - Never assume notifications are enabled — always check permissions before registering
 
+## First-run permissions
+
+Android 13 and later (and `getPermissionsAsync` on it) can report a permission the app never asked for
+as `denied`, the same as one the user refused. So:
+
+- **Keep an asked flag.** When the app first shows a permission prompt it stores
+  `permission.<name>.asked` (SecureStore or AsyncStorage). `denied` with no asked flag means "not asked
+  yet": the app asks. `denied` with the flag and `canAskAgain` false means blocked: the app shows an
+  **Open Settings** button (`Linking.openSettings()`), never a prompt that cannot appear.
+- **Read it again on return.** The permission is read on every `AppState` change to `active`, so a
+  change made in Settings shows as soon as the user comes back.
+- **Test every path before sign-off.** A feature that asks for a permission has test-script steps for
+  the first run on a fresh install (the prompt shows), allowed from Settings (blocked first, then
+  allowed in Settings, back to the app) and blocked from Settings (allowed first, then blocked in
+  Settings, back to the app), each run on a phone or emulator before the sign-off PR
+  (`templates/spec.md`, **Test script:**).
+
 ## Build & Deploy (EAS)
 
 ```bash
@@ -217,7 +234,7 @@ eas update --branch production               # OTA JS-only update (no store revi
 
 ## Testing
 
-- **Unit**: Jest + React Native Testing Library. Same fixture pattern: `tests/unit_test/{use_case}.json`
+- **Unit**: Jest + React Native Testing Library, its setup file setting `asyncUtilTimeout` for CI (`testing.md`, **CI-scaled waits**). Same fixture pattern: `tests/unit_test/{use_case}.json`
 - **API mocking**: MSW with `msw/native` adapter — same mocks as web where API surface is shared
 - **E2E**: Maestro — YAML flow files in `tests/e2e/`. Test critical journeys on simulator + real device
 - Never test navigation internals — test that the correct screen content appears
@@ -226,6 +243,9 @@ eas update --branch production               # OTA JS-only update (no store revi
   (`testing.md`, Next.js / React-Specific)
 - Lint and format through the repo's scripts (`npm run lint`, `npm run format`), never a bare
   `npx prettier` (`workflow.md`, **Check before every push**)
+- Type check through `npm run typecheck`, never a bare `tsc --noEmit` or `npx tsc`: with project
+  references (an app and a test `tsconfig`) the script is `"typecheck": "tsc -b"`, else
+  `"typecheck": "tsc --noEmit"`, so the test files are checked as CI checks them
 
 ```yaml
 # tests/e2e/create_trip.yaml — Maestro flow
@@ -242,9 +262,15 @@ appId: com.company.etp
 
 ## Device testing
 
-- Start Metro for device tests with file watching: `npx expo start`, never `CI=1` or
-  `--non-interactive`, so a file added in a fix round bundles without a restart. This holds in
-  every fix round and every restart, not only the first start.
+- Start Metro for device tests with file watching: `env -u CI npx expo start` (Git Bash), never
+  `CI=1` or `--non-interactive`, so a file added in a fix round bundles without a restart; `env -u CI`
+  drops a `CI` the session inherits, which turns watching off (plain `npx expo start` keeps it). This holds in every fix round and
+  every restart, not only the first start.
+- **The app id and the phones come from the repo**, read fresh for each test, never from session notes,
+  memory or an earlier message (a stale note once gave an old id): the app id from the app config,
+  `npx expo config --type public --json` in the mobile component with the variant's env
+  (`APP_VARIANT=development`), field `android.package`; the phones from `doc/devices.yaml` and
+  `pal-harness adb` below (the saved address, else mDNS). The pre-flight names each value with its source.
 - Never run `adb disconnect` or `adb kill-server`, and never toggle the phone's wireless debugging.
 - **A fresh app for each test.** The staging-test pre-flight clears the app's data on each phone with
   `adb -s <serial> shell pm clear <package>` (never the bare `adb shell pm clear <package>`, which
@@ -256,15 +282,51 @@ appId: com.company.etp
 
   ```json
   "Bash(adb -s R5CX123 shell pm clear com.example.app)",
-  "Bash(adb -s R5CX123 shell am force-stop com.example.app)"
+  "Bash(adb -s R5CX123 shell am force-stop com.example.app)",
+  "Bash(adb -s R5CX123 reverse tcp:8081 tcp:8081)",
+  "Bash(adb connect:*)",
+  "Bash(adb devices)"
   ```
 
-  The first device test of a session (a device-check task, or the staging-test pre-flight) checks
-  the file first. When an entry is missing, the session asks once, in that first message, with the
-  exact lines; on the owner's yes it adds them and commits them with the phase's docs. Then
+  `pal-harness adb allow --package <id>... --write` writes them: for each device in
+  `doc/devices.yaml` with a serial, each package and each port in its `ports:`, plus `adb connect`
+  and `adb devices` once; it keeps every other line and key of the file, and prints the lines
+  without `--write`. A device with no serial is named as skipped.
+
+  The first device test of a session (a device-check task, or the staging-test pre-flight) runs
+  `pal-harness adb allow` first. When a line is missing, the session asks once, in that first message,
+  with the exact lines; on the owner's yes it runs it with `--write` and commits the file with the
+  phase's docs. Then
   `adb -s <serial> shell pm clear <package>` and `adb -s <serial> shell am force-stop <package>` run
   as listed, never asked again mid-test. A project that cannot allow them ships a debug-only reset
   in the app (a hidden developer action that clears its storage) and the pre-flight uses that.
+- **Screenshots before sign-off.** A phase that changed a screen takes each changed screen's picture
+  on the Android emulator (or a test phone from `doc/devices.yaml`) before the reviewers, so the
+  look is checked before the owner's test and Codex's UI review runs (LFPV phase 020 skipped both):
+  1. The development variant with the spec's sample data (its **QA seeds**), on each changed screen
+     in light and dark: `pal-harness screens --serial <id> --out <set>/specs/NNN-slug/screens`. It reads
+     `doc/screens.yaml` (`package:` the development variant's id; `screens:` each `name` and the
+     deep `link` that opens it, `xapp://settings`), sets `adb -s <serial> shell cmd uimode night no`
+     (or `yes`), opens each link, runs `adb -s <serial> exec-out screencap -p`, writes
+     `<screen>-<theme>.png` and sets the theme back. The first phase that changes a screen adds the
+     list; a changed screen missing from it is added in that phase.
+  2. Read each PNG before going on. The command refuses a blank or black one (the protection below)
+     and exits 1 naming it: retake it on the development variant; it is never committed.
+  3. No emulator: start one (`emulator -avd <name>`, or create it with `avdmanager`) rather than
+     skip. A skip needs the owner's OK and is one line in the sign-off PR.
+- **The build under test.** Before any owner phone test, `pal-harness adb --package <id>` prints each
+  phone's installed build: `build: <phone> debuggable|release <versionName> (<versionCode>), installed
+  <time>`, or `not installed` (exit 1). Then the session proves the phone loads the code under test:
+  1. A debuggable build: reload the app and see Metro's log show that phone's bundle request after
+     the reload. The line ends `loads Metro`.
+  2. A release build: it runs an embedded bundle or an update. Publish the phase's update to the
+     channel the build reads (`eas update`, or the local update server the project uses), restart the
+     app and read its update ID (the app's about screen, or `adb logcat` for `expo-updates`). The line
+     ends `loads update <id>`.
+  3. A build that cannot load it (another native fingerprint, `npx @expo/fingerprint` against the
+     build's; another package; older than the phase's native change): install the phase's build, or
+     tell the owner which build to install, before "ready for your test". Never hand over a phone
+     running an old build (LFPV phase 014: about 40 minutes and a retest).
 - **Screen-capture protection.** An app that blocks screen capture (FLAG_SECURE, or
   `usePreventScreenCapture`) shows black screenshots.
   1. Read its screens with `adb -s <serial> shell uiautomator dump /sdcard/ui.xml`, then

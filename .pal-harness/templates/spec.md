@@ -15,6 +15,7 @@
 3. (What you will be able to do at the end.)
 4. (The biggest choice made for you, and why.)
 5. (Questions below that need your answer: how many.)
+6. Size: about N tasks. (Over about 11 tasks or a day of building: question 1 proposes a split.)
 
 ## Questions for the owner
 
@@ -48,7 +49,7 @@ One block per feature. Approving this spec approves how you will test it.
 
 **Test script:**
 
-1. Do: (what you do) → Expect: (what you should see)
+1. Do: (what you do; on a web page, at its address: open `/work/`) → Expect: (what you should see, in its words)
 2. Do: (what you do) → Expect: (what you should see)
 3. (only when a result may surprise you: Do: … → Expect: … by design: why; delete it otherwise)
 4. (only when it needs hardware you can't reach before sign-off: Do: … → Expect: …
@@ -60,6 +61,19 @@ arrives (by design: the app never says whether an account exists)".)
 (A step that checks what a started session receives first, such as its first message, is checked in
 QA on the session's seed file when the QA copy cannot open sessions; you still check it here.)
 
+(A step whose result the QA copy's fakes cannot produce, such as what a real Claude drafts for a
+Harness note, ends `QA: owner test only (<reason>)`: QA records it as `owner test only`, and you walk it
+here.)
+
+(A step about a visual asset, such as a splash screen, an app icon or a logo mark, states a size
+target the render check can measure: "the mark fills at least 40% of the screen's width, centred".
+"Looks right" is not a target.)
+
+(A feature that asks for a permission, such as notifications or the camera, has three steps run before
+sign-off: the first run on a fresh install (the prompt shows), allowed from Settings (blocked first, then
+allowed in Settings, back to the app) and blocked from Settings (allowed first, then blocked in Settings,
+back to the app); `react_native.md`, **First-run permissions**.)
+
 (A destructive or optional step, such as removing the phone's screen lock, goes in their own feature
 block with its own script, so you can skip it on purpose.)
 
@@ -70,6 +84,10 @@ what behaves differently and where to see it, one line each, with nothing to run
 
 (Screens or steps in plain words, one short line each. Delete this section when nothing on screen
 changes.)
+
+**Prototype:** (only when the owner gave a visual prototype: its path or URL, the screens it covers,
+and "build target: match the look". The plan then compares each covered screen with it before
+sign-off. Delete this line otherwise.)
 
 **QA seeds:** (the records each changed screen needs to look filled in the QA environment, such as
 "3 audit lines, a paused project, a held decision"; or "none")
@@ -92,6 +110,12 @@ Delete this section when the phase does not change the API.
 | `POST /api/v1/(path)` | (one line) | 401, 403, 422 |
 
 [diagram](diagrams/(name).mmd)
+
+Calls agree: each pair of calls that refer to each other, checked before the Codex review (names,
+fields, status codes, order). (call 3 ↔ call 5: agree …)
+
+(These diagrams are the phase's proposals. At close-out the phase draws or updates each operation's
+`doc/diagrams/` file to match what was built.)
 
 A breaking change goes in Questions for the owner, with its impact.
 
