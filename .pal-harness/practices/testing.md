@@ -8,9 +8,22 @@
 - **Test behaviour, not implementation**: If refactoring internals breaks tests, the tests are wrong.
 - **Coverage gate**: 80% minimum, enforced in CI. Coverage is a floor, not a target.
 - Tests are documentation. A test that requires comments to understand is a bad test.
-- **Startup waits**: a test that waits for a server's health or startup reads its limit from one
+- **CI-scaled waits**: a test that waits for a server's health or startup reads its limit from one
   CI-scaled constant per repo (longer when `CI` is set or on the self-hosted runner), never a
-  literal such as 15 seconds.
+  literal such as 15 seconds. Testing Library's async queries scale the same way: the Jest setup
+  file calls `configure({ asyncUtilTimeout: process.env.CI ? 5000 : 1000 })` once, and a `findBy*`,
+  `findAllBy*` or `waitFor` never passes its own `{ timeout: N }`. golangci-lint's `--timeout`
+  (`LINT_TIMEOUT`, `go_api.md` **golangci-lint**) and `go test -timeout` (`TEST_TIMEOUT`, `go_api.md`
+  **The test timeout scales in CI**) scale the same way, so a slow runner needs no timing fix after
+  sign-off.
+- **Link tests.** A **link fix** (a fix for a major or critical finding where a path can leave its
+  root, or a link or junction is followed out of it: `review.md` section 4) adds tests that make real
+  links in a temp folder (`os.Symlink`; a junction with `mklink /J` or the Windows API), never mocks,
+  one per case: the root itself a junction (still accepted); a junction inside pointing out; a
+  symlink inside pointing out; a target that is itself a link; a plain path (still passing).
+  Junction cases always run on Windows. A symlink case may skip locally when the OS refuses the link
+  (Windows without Developer Mode), the skip naming its reason; in CI a skipped symlink case fails
+  the run.
 
 ## Test Fixture Format
 
@@ -52,6 +65,15 @@ Run in CI in this order: unit → integration → E2E. Never skip unit if integr
 - **A subagent runs only the Go packages its task changed** (and their importers when it changed an
   exported name), never `./...` or `make test`. The session runs the full suite in package groups
   (`.pal-harness/skills/phase/references/subagents.md`, section 2).
+- **A migration task runs its package whole.** A task that adds or changes a migration runs, in its
+  **Prove it** and before it reports done, never `-run` filtered tests only: (1) the whole migrations
+  package (`go test <migrations package>`, no `-run`); (2) each migration's up and down test, or its
+  apply-twice test; (3) every other package with a test that reads the migration list or the schema
+  version, found with `git grep -l "<migrations folder or embed name>" -- '*_test.go'`. It is the
+  exception to the line above. A migrations package over 6 minutes last time is run whole by the
+  controller right after the task, before the next task is dispatched, never only at the end. The log
+  says `migration check: <package> whole, green` (Pal Center phase 028: Task 1's new migration broke
+  the company migration test in its own package, found only in Task 2).
 - **Long runs stay in the foreground.** The Bash tool moves a command that passes 600 s to the
   background, and its result is lost or read late. So:
   - every full local Go run (the full check, a fix round's check, a package group) runs as
@@ -61,8 +83,23 @@ Run in CI in this order: unit → integration → E2E. Never skip unit if integr
     lines, or CI's test step), the slowest package runs alone and the rest together
     (`go test $(go list ./... | grep -v <slow package>)`), and the log says
     `go split: <package> alone (<N>s last time)`;
+  - **a task's test command is written into the plan the same way**, since an agent copies it word for
+    word and the Bash tool can move a command with no timeout of its own to the background after about
+    180 s: the plan reads each package's last time (CI's `ok <package> <N>s` lines, or the last log); a
+    package over 2 minutes is run as `timeout 580 <command>` (Bash timeout 600000 ms); a package over
+    6 minutes (Pal Center's `internal/usecase`, about 7) is split in the plan up front: the task runs its
+    own tests (`go test -run '<their names>' <package>`), and the whole package is left to the
+    controller's group run, where it runs alone;
+  - **One heavy package at a time.** A **heavy** package took over 2 minutes last time (CI's
+    `ok <package> <N>s` lines, or the last log) or was cut by low memory before. Every controller Go
+    run (the full check, a fix round's check, a package group) runs each heavy package alone, as
+    `timeout 580 <command>` with `pal-harness mem` before it (`--wait 9m` on exit 1), then the light
+    packages together, so low memory never kills a run with two heavy packages in it (Pal Center
+    phase 028 lost a fix-round run that way). The log says `go heavy: <package> alone (<N>s)`;
   - Exit 124 splits the run the same way, then re-runs the groups. It is not a failure and not a fix
     round. A group that exits 124 again is split in two.
+  - A command that cannot be split and passes 9 minutes (a local native build, `npm ci` with no cache)
+    runs as `pal-harness job start` and is waited on with `job wait` (`devops_cicd.md`, **Long builds.**).
 
 ## Windows security tests
 
@@ -112,11 +149,24 @@ the owner's interactive session and as the self-hosted runner's standard user in
   repo) that writes every report the phase needs on the final commit into the phase's `_test_reports/`
   folder (regression and the load test come from staging once it exists). Until CI has report jobs
   (CI's report jobs run the same command), the session runs it once, after the last review fix, on
-  the final commit: not before the fixes, and not per reviewer.
+  the final commit: not before the fixes, and not per reviewer. A Node-only repo with no `reports`
+  script (a static site) gets one in its first phase, as task 1: a copy of
+  `.pal-harness/templates/reports.mjs` in `scripts/`, with `"reports": "node scripts/reports.mjs"` in
+  `package.json` and its report steps filled in, run as `npm run reports -- --out <dir>`.
 - **The report command starts with a preflight** that fails in seconds, with the fix in one line:
   `go version` against `go.mod` (run with `GOTOOLCHAIN=local`, so no toolchain is downloaded
   mid-run), bash on the PATH (on Windows, pass Windows paths into bash through `cygpath -u`), and the
   dependencies installed.
+- **The report command carries its own Windows settings.** The session runs only the one command
+  (`make reports OUT=<dir>`), with nothing typed in front of it. On Windows the script itself sets
+  what the host needs: in a Go project `TESTCONTAINERS_RYUK_DISABLED=true` (Docker Desktop's Ryuk
+  container does not start there), `GOTOOLCHAIN=local`, and the `bin` folder of the toolchain
+  `go.mod` names (`toolchain go1.26.0`, else its `go` line) first on PATH, failing in the preflight
+  with the install line when that toolchain is missing. A script that lacks them: the review stage
+  runs it once as
+  `TESTCONTAINERS_RYUK_DISABLED=true GOTOOLCHAIN=local PATH="<toolchain bin>:$PATH" make reports OUT=<dir>`,
+  logs `report settings: on the command line (script lacks them)`, and the next plan gets a task to
+  move them into the script (LFPV's `api/scripts/reports.sh`).
 - **One report at a time:** the command runs the components' reports one after another. Two Jest
   processes never run at once (on Windows they collide on the transform cache with EPERM); if EPERM
   still appears, that run uses `--no-cache`. Jest full runs and the report command pass
@@ -136,16 +186,24 @@ the owner's interactive session and as the self-hosted runner's standard user in
   or a web page's Lighthouse performance score 5 points or more lower, than the previous code (the
   first phase sets the baseline). Claude gets 3 fix rounds, then the session asks the owner (a "needs you" notification).
 - **The paired speed check:** the previous code (the phase's base on `origin/dev`) and the new code
-  run in paired, alternating runs on the same machine in one sitting (old, new, old, new; 10 pairs
-  by default and at least 5
-  pairs), and the medians are compared. A slowdown counts only when the p95 is
-  both more than 20% and over 2 ms slower: Windows timers step in about 1 ms, so a 3 ms call can
-  read 33% slower with nothing changed. `summary.md` records the base commit, the number of pairs
-  and both medians. The earlier report's numbers are context only, never the comparison.
-  **A quiet machine first:** run `pal-harness cpu --wait 9m` (Bash timeout 600000 ms) before the
-  pairs. Still busy (exit 1, the owner gaming or another build): run anyway and write
-  `CPU busy: N%` on `summary.md`'s speed line. A slowdown measured that way is re-run once on a
-  quiet CPU before it counts. Exit 2 (a platform it cannot read) is noted, and the run goes on.
+  run in paired, alternating runs on the same machine in one sitting (old, new, old, new; 10 pairs by default and at least 5
+  pairs).
+  - **The median of the pair ratios.** For each call, each pair gives a ratio, the new p95 over the
+    old p95. A slowdown counts only when the median of the pair ratios is above 1.20 and the median
+    difference is over 2 ms: Windows timers step in about 1 ms, so a 3 ms call can read 33% slower
+    with nothing changed.
+  - **Outliers are named, not re-run.** A pair whose ratio is above 1.5 times the median, or below the
+    median divided by 1.5, is an outlier: `summary.md` names it (`outlier: pair 7, /api/v1/x old
+    4.1 ms new 9.8 ms`), and it stays in the median.
+  - **A flagged call is re-run alone:** `pal-harness cpu --wait 9m`, then 5 pairs of that call only.
+    The re-run's result replaces the call's, and `summary.md` says `re-run alone: 5 pairs`. It is
+    never a whole second sitting.
+  - `summary.md` records the base commit, the number of pairs, and per call the median ratio and the
+    median difference. The earlier report's numbers are context only, never the comparison.
+  - **A quiet machine first:** run `pal-harness cpu --wait 9m` (Bash timeout 600000 ms) before the
+    pairs. Still busy (exit 1, the owner gaming or another build): run anyway and write
+    `CPU busy: N%` on `summary.md`'s speed line. A slowdown measured that way counts only after its
+    re-run alone on a quiet CPU. Exit 2 (a platform it cannot read) is noted, and the run goes on.
 - **Every claim cites its source.** Each numbered line of `summary.md`, and each claim in its notes,
   ends with its source in brackets: a report file (`[unit_test.html]`), a command and its exit code
   (`[make reports, exit 0]`), or a file and line (`[infra/x_test.go:40]`). Before the reviewers are
@@ -163,8 +221,19 @@ the owner's interactive session and as the self-hosted runner's standard user in
   `.pal-harness/templates/screens.spec.ts` in its e2e folder, with its pages listed. It runs on the
   project's own Playwright set-up and saves every page in light and dark, at the default width and the
   narrowest supported one. The first UI phase without a copy adds a task for it. The review stage runs
-  it when screens changed (the phase's `references/review.md`, section 1). React Native apps have no
-  screenshot file yet.
+  it when screens changed (the phase's `references/review.md`, section 1). A web project without
+  Playwright (a static site) uses `pal-harness screens --out <dir> [--widths 1280,360] <url>...`
+  instead, its pages listed in the plan: the installed Chrome or Edge, headless, every page full length
+  in light and dark at each width, no Node package needed. A React Native app uses
+  `pal-harness screens --serial <id> --out <dir>` with its screens in `doc/screens.yaml`
+  (`package:`, then `screens:` with each `name` and the `link` that opens it in the app), which the
+  first phase that changes a screen adds. Both refuse a blank (one-colour) capture and exit 1 naming it.
+- **Measurements:** sideways overflow and element positions on a web page are measured with
+  `pal-harness measure [--widths 320,360,768,1280] [--select <css>]... <url>...` against the local preview (or
+  `pal-harness serve <built folder>`), never rebuilt by hand in the browser tools. It runs the installed Chrome or
+  Edge headless, needs no Playwright, and prints `scrollWidth` against `clientWidth` per page and width, the
+  elements that stick out, and each `--select` element's box and right gap; exit 1 on overflow. Its lines go in the
+  task's log as the Render check's evidence.
 - **Evidence pages** (a rendered summary, a screenshot folder, a `pal-harness render` page) open in
   the browser tools through `pal-harness serve <folder>` (`http://127.0.0.1:<port>/`), never as
   `file:` URLs, which the browser tools refuse (the phase's `references/qa.md`, section 2).

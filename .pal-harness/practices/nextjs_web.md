@@ -15,6 +15,7 @@
 | E2E testing | Playwright |
 | Unit testing | Jest + React Testing Library + MSW |
 | Linting | ESLint (`eslint-config-next`) + Prettier + Tailwind plugin |
+| Type check | `npm run typecheck`: `"typecheck": "tsc -b"` with project references, else `"typecheck": "tsc --noEmit"`; never a bare `npx tsc` (`workflow.md`, **Check before every push**) |
 
 ## Project Structure
 
@@ -181,7 +182,7 @@ export const usersApi = {
 
 ## Testing
 
-- **Unit**: Jest + React Testing Library. Test behaviour, not implementation.
+- **Unit**: Jest + React Testing Library. Test behaviour, not implementation. The Jest setup file sets `asyncUtilTimeout` for CI (`testing.md`, **CI-scaled waits**).
 - **API mocking**: MSW (Mock Service Worker) — no manual `jest.mock('fetch')`.
 - **E2E**: Playwright. Test critical user journeys end-to-end against a real API.
 - Fixtures: `tests/unit_test/{use_case}.json`, `tests/e2e/{use_case}.json`

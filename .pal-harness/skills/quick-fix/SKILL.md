@@ -16,14 +16,19 @@ owner. Everything else (saved state, the worktree set, owner stops, the interim 
 needs an API change, a product decision, a second repo or more than a few tasks, stop: tell the
 owner (an owner stop, `kind: questions`) and recommend running it as a phase.
 
+A product change the owner asks for during the fix that it will not make is filed at once with
+`pal-capture --kind product --project <key> --owner-words "<the owner's words, quoted> — <one context line>"`; your own
+ideas go without the flag (the phase skill's **The owner's words**).
+
 ## 1. Start
 
 Run `pal-work mode --project <key>` first and keep its output: a findings stop follows the phase's
 `references/company-mode.md`.
 
 1. Create the worktree set and the phase folder exactly as the phase skill's **Start** steps 1–2
-   (`pal-harness spec new <slug>` makes `specs/NNN-slug/` on `docs/NNN-slug`). Delete the generated
-   `spec.md`: a quick fix has none.
+   (`pal-harness spec new <slug>` makes `specs/NNN-slug/` on `docs/NNN-slug`; a decision naming the number, or
+   exit 1 for a pre-made branch, is handled as there, with `--number`). Delete the generated `spec.md`: a quick fix
+   has none.
 2. Write `phase-state.yaml` from the template: `vehicle: quick-fix`, `approach: inline`,
    `stage: building`, the bundle, `session:`, `tasks: {done: 0, total: 1}`. Then start `phase-log.md` with `pal-harness log`, which stamps
    `last_progress_at`; every log entry is written that way (the phase skill's **Saved state** step 4). Commit and push `docs/NNN-slug`.
@@ -45,9 +50,13 @@ Write the owner's one test step for what the fix changes (do → expect), concre
    (as the phase's `references/build.md` section 2 shows, with `fix/` for `feature/`).
 2. Test first from a JSON fixture (`testing.md`): run it red. The log entry shows RED then GREEN:
    the failing output before the code, then the passing output after it.
+   No test reproduces the fault (its cause not found): the fix is unconfirmed, logged `fix: unconfirmed (<why>)`,
+   with `Refs #N` in its PR and a **First real use** test step (`workflow.md`, **Unconfirmed fixes**).
    Then the code, by the build rules in `workflow.md`, and the repo's lint through its own script.
    Code that only builds on Linux, on a Windows host: the phase's `references/linux-check.md`.
    Commit, push, update `tasks`, write the log entry (`pal-harness log`), push `docs/NNN-slug`.
+   A fix that changes how an operation runs (its steps, its calls, its errors) updates its
+   `doc/diagrams/` file on `docs/NNN-slug` (`product_docs.md`, **Living diagrams**).
 3. Stuck (fix rounds used up, CI red, no progress for 1 hour): as the phase's `references/build.md`
    section 5. A spending-limit block with a green local run is not stuck (`devops_cicd.md`, **CI runs
    and minutes**).
@@ -71,8 +80,8 @@ close-out PR at ship comes from it.
      `### Settled by the owner` before the code run, and treat a finding that only re-raises it as
      the phase's `references/review.md` sections 2 and 3 say (`Codex <id>: settled by decision N`).
    - `pal-review` exit codes (Bash timeout 600000 ms): 0 the report is printed; 3 still running →
-     `pal-review wait <id>` (same timeout) until it ends; 4 failed → record it, retry once, then
-     add `<kind>: failed (<reason>)` to `codex.skipped` and go on with a note; 5 skipped → add
+     `pal-review wait <id>` (same timeout) until it ends; 4 failed → Codex down (`workflow.md`): no
+     retry, one skip; else record it, retry once, then `<kind>: failed (<reason>)` in `codex.skipped`; 5 skipped → add
      `<kind>: skipped (<reason>)` to `codex.skipped`. When the reason says auto review is off, add
      "turn it on in Pal Center at Projects → <project> → Reviews"; the sign-off PR and the next owner
      message carry the same line.
@@ -81,8 +90,8 @@ close-out PR at ship comes from it.
      `<kind>: not available (worktree set)` to `codex.skipped` and go on. Never run `pal-review`
      from the owner's checkout for a quick fix.
 2. Severity, 3 fix rounds and leftover findings as in `references/review.md` sections 3–5. Each
-   fix round is done only when the repo's full lint, typecheck and test commands pass
-   (`references/review.md`, section 4).
+   fix round is done only when the repo's full lint, typecheck and test commands pass (`npm run typecheck`,
+   never a bare `tsc`; Go's heavy packages each alone) (`references/review.md`, section 4).
 3. After the last review fix, make the reports once, as the phase's `references/review.md` section 1
    says, after `pal-harness mem` (`devops_cicd.md`, **Free memory before heavy runs**).
 4. A fix that touches Windows security (the phase's `references/plan.md`, section 1) gets the

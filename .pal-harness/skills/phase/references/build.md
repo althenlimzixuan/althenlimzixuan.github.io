@@ -13,15 +13,15 @@ The plan states the approach with its reason; the owner may overrule it.
 | small phase | up to ~4 tasks, one repo | built in this session, then one whole-branch review | `inline` |
 | larger phase | 5 or more tasks, or several repos, or an API change | `superpowers:subagent-driven-development`: one fresh agent per task, a review after each task, a whole-branch review at the end | `subagent` |
 
-Without superpowers installed, say so in the log and build a larger phase inline, task by task.
+Without superpowers installed, say so in the log and build a larger phase inline, task by task. Whatever the approach, ultracode then runs each task that can as a workflow (`references/workflows.md`; not under `no-ultracode`).
 
 ## 2. Branches and worktrees
 
 1. **Bot PRs first.** Before cutting a branch in a repo, list its open bot PRs into `dev`
    (`gh pr list -R <owner/repo> --base dev --author app/github-actions`):
-   1. no checks → `gh pr close <n> -R <owner/repo>`, then `gh pr reopen <n> -R <owner/repo>`: a
-      reopen by the session fires `pull_request`, so the full CI runs, in every repo, with or
-      without `workflow_dispatch:`. Watch it in the foreground (`devops_cicd.md`, **Waiting on CI and merging**);
+   0. the workflow that opened it, without `gh workflow run ci.yml`, gets that step (`templates/ci.yml`, last lines) in the phase's branch: `bot workflow: dispatch step added`;
+   1. no checks, or a latest run ending `action_required` → `gh pr close <n> -R <owner/repo>`, then `gh pr reopen <n> -R <owner/repo>`:
+      a reopen by the session fires `pull_request`, so the full CI runs, in every repo, with or without `workflow_dispatch:`. Watch it in the foreground (`devops_cicd.md`, **Waiting on CI and merging**);
    2. green → `gh pr merge <n> -R <owner/repo> --merge`, then branch from the new `origin/dev`;
    3. red → leave it and note it in the log. If the phase's CI then fails on the same check, merge
       the bot's branch into the phase branch instead of fixing it by hand; that is not a fix round.
@@ -37,10 +37,8 @@ Without superpowers installed, say so in the log and build a larger phase inline
 
 ## 3. Each task
 
-**Carry-over** first: when the task before left should-fix review minors, fix them first, in their own
-commit (`Fix Task K review minors`), before this task's test; in a larger build they come in the
-brief (`references/subagents.md`, section 2 step 4). It is not a fix round, and it keeps the fix
-wave before the PR small.
+**Carry-over** first: when the task before left should-fix review minors, fix them first, in their own commit (`Fix Task K review minors`),
+before this task's test; in a larger build they come in the brief (`references/subagents.md`, section 2 step 4). It is not a fix round, and it keeps the fix wave before the PR small.
 
 1. Write the failing test from its fixture (`testing.md`); run it and see it fail for the right
    reason. For the log, keep each new test's RED by name (the command and its failing lines), then its
@@ -56,9 +54,7 @@ wave before the PR small.
 5. Add 1 to `tasks.done` and write the log entry with `pal-harness log` (it stamps
    `last_progress_at`; SKILL.md, **Saved state**); commit and push `docs/NNN-slug`.
 
-**Larger phase:** follow `superpowers:subagent-driven-development`, with the brief, the controller's
-checks and the task reviewer's checks in `references/subagents.md`
-(`.pal-harness/skills/phase/references/subagents.md`).
+**Larger phase:** follow `superpowers:subagent-driven-development`, with the brief, the controller's checks and the task reviewer's checks in `.pal-harness/skills/phase/references/subagents.md`.
 
 1. sdd's scripts (`sdd-workspace`, `task-brief`, `review-package`) work in the git repo of the
    current folder, which may be the owner's checkout: never run them from the session's own folder.
@@ -72,8 +68,13 @@ checks and the task reviewer's checks in `references/subagents.md`
      `(cd <set>/<component> && bash <sdd>/scripts/review-package <set>/specs/NNN-slug/plan.md <base> <head> <workspace>/review-<base7>..<head7>.diff)`.
 2. Review each task when its agent finishes; fix rounds for these per-task reviews: up to 5. A
    per-task fix round is done when the task's prove-it commands and the repo-wide lint and typecheck
-   pass; the full tests run once, before the PR (section 6). Update `phase-state.yaml` (step 5) as
-   each task lands, not at the end.
+   pass (a **link fix** also needs its real-link cases and scoped re-review: `review.md` section 4); the
+   full tests run once, before the PR (section 6). Update `phase-state.yaml` (step 5) as each task lands.
+
+**After a fix wave** (a task's fix round, a whole-branch review round, a fix now), before the re-review, run
+each test-script step of the affected features that is a command (`curl`, a CLI, `make`), word for word as
+the spec writes it, against the branch's stack; a failed step is a finding of that round. Steps needing a
+phone, a browser by hand or the owner are not run. Log `test script: N commands run, M not run (phone/owner)`.
 
 **API change:** the provider's PR regenerates `openapi.yaml` and serves Swagger UI; in the same piece
 of work the SSOT copy and `doc/API.md` are updated on `docs/NNN-slug` (the split rule in
@@ -112,8 +113,7 @@ stuck (section 6 step 4).
    options with a recommended one) and publish it. Set `waiting_on_owner` (`kind: findings` for an
    exhausted fix-round limit, `questions` otherwise). Push.
 3. PushNotification: "needs you: phase NNN is stuck — <one line>".
-4. Tasks that do not depend on the stuck one may go on meanwhile. Pal Center also sends its own
-   "stuck" over Slack from `last_progress_at` (piece 3); pushing at every task keeps that honest.
+4. Tasks that do not depend on the stuck one may go on meanwhile. Pal Center also sends its own "stuck" over Slack from `last_progress_at` (piece 3); pushing at every task keeps that honest.
 
 ## 6. Done building
 
@@ -121,9 +121,9 @@ stuck (section 6 step 4).
 `references/subagents.md`, section 2 step 5). Tag any untagged line, then: `carry` and `final` to the one fixer; `issue` to backlog issues (`references/review.md`, section 5);
 `later` and `parked` to `doc/later.md` lines on `docs/NNN-slug`: `- YYYY-MM-DD — <finding> (source: task review, Task K, phase NNN)`. Commit, push, log the counts per tag.
 
-1. **Full check.** After `pal-harness mem` (`devops_cicd.md`, **Free memory before heavy runs**), in
-   each repo, the full lint, typecheck and tests pass (`workflow.md`, **Check before every push**),
-   each read from its own exit code.
+1. **Full check.** After `pal-harness mem` (`devops_cicd.md`, **Free memory before heavy runs**), in each repo, the full lint,
+   typecheck (`npm run typecheck`) and tests pass (`workflow.md`, **Check before every push**; Go: each heavy package alone,
+   `testing.md`), each read from its own exit code. Before the first push that starts CI, `pal-harness runner check` (`devops_cicd.md`, **One runner, one queue** step 3).
 2. **Session-0 run.** When the plan says the phase touches Windows security (`references/plan.md`,
    section 1), run those tests once as the self-hosted runner's account in session 0, on the branch
    head, before the PR (`testing.md`, **Windows security tests**):
