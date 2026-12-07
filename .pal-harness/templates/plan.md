@@ -95,8 +95,9 @@ Filled in by the plan's writer before `pal-review-plan` runs; the reviewer gets 
 script and the gate list. Each line is answered with task numbers, or `n/a: <why>`. A line marked done
 that is not is a major finding.
 
-1. Each test-script step: its task and evidence (a test name, a named screenshot or a measured value).
-   (F-NNN step 1: Task 2, `TestX`; step 2: Task 3, `screens/task-3-home.png` …)
+1. Each test-script step (under `no-owner-test`, each What to expect now line): its task, its evidence (a test name, a
+   named screenshot or a measured value) and, for a step QA walks, the QA seed that drives it or the spec's
+   `QA: owner test only` reason. (F-NNN step 1: Task 2, `TestX`, seed `project QC`; step 2: Task 3, `screens/task-3-home.png` …)
 2. Each **Existing behaviour** item: its test, named screenshot or measured value.
 3. The repo's gates, by name (its `CLAUDE.md` check line and each CI job): the task whose **Prove it** runs
    each. (`npm run check`: Tasks 1–4; CI `quality`: Task 4 …)
@@ -125,7 +126,9 @@ One block per task.
 
 - **Repo and files:** (repo; files to create or change)
 - **Test first:** (test file) with fixture `tests/(test_type)/(use_case).json`. RED evidence: the failing
-  test names, from the run's own output (the command and the lines that name each test), never a count
+  test names, from the run's own output (the command and the lines that name each test), never a count.
+  A test that uses a name the code lacks lists the throwaway stubs its RED run needs (`testing.md`, **A new
+  name needs a stub for its RED run.**): each name and what it returns; they stay out of the test commit
 - **Guard tests:** (optional: tests that pin behaviour already there and pass on their first run, each
   with its reason; each one's RED is a mutation run: break the code it guards, see it fail, restore.
   Each names its RED-by-mutation step: the break, the command and the failing output expected)
@@ -138,11 +141,14 @@ One block per task.
 - **Prove it:** (the exact commands, the repo's lint script among them and its typecheck script
   (`npm run typecheck`, never a bare `tsc --noEmit` or `npx tsc`), and the result to expect. A mock is
   `make mock`, or one interface as `go_api.md` **Mocks.** writes it: `go run
-  github.com/vektra/mockery/v2@v2.53.7 --name <Interface> --all=false --dir <its package folder> --output mocks`.
+  github.com/vektra/mockery/v2@v2.53.7 --name <Interface> --all=false --dir <its package folder> --output mocks`;
+  `--dir` is that package's folder, never a parent such as `internal`, even when the repo's `make mock`
+  uses one. A repo whose mocks still mirror the package tree writes the package's path into `--output`
+  (`--keeptree=false --output internal/mocks/<package>`).
   Code for one OS adds the other OSes' checks, such as `GOOS=linux go vet ./...`,
   `GOOS=darwin go vet ./...` or `cargo clippy --target x86_64-unknown-linux-gnu`. A task that
   changes QA sample data or a screen adds the project's QA checks command, from its `CLAUDE.md`
-  line `QA checks: <command>`, expected green. A Go package that took over 2 minutes last time runs
+  line `QA checks: <command>`, expected green. A Go package that took over 2 minutes last time (`pal-harness gotest groups`; with no times yet, CI's `ok` lines) runs
   as `timeout 580` (`timeout 580 go test ./internal/usecase/...`); one over 6 minutes runs only the
   task's own tests, `-run '<their names>'`. A task that adds or changes a migration runs the whole migrations
   package, each migration's up and down test and every package whose tests read the migration list
@@ -156,6 +162,14 @@ One block per task.
   the result against the target: `mark width 46% (target ≥ 40%)`. On a web page, widths and
   positions are measured with `pal-harness measure --widths <list> [--select <css>]... <url>`, and its
   lines are the evidence: `/ at 320: scrollWidth 320, clientWidth 320: ok`)
+- **Largest font:** (mobile apps: the first task that builds or restyles shared UI parts, the parts
+  other screens reuse or the type scale, with or without pixel values. On a phone, in that task, at
+  the phone's largest font in English and in each other language the app ships:
+  `specs/NNN-slug/screens/task-K-<name>-large.png` and `task-K-<name>-<lang>-large.png`
+  (`react_native.md`, **Largest font and other languages**). A word split inside itself, text past
+  its box or a button under the navigation bar is a finding. When a native change keeps the phone's
+  test build from loading the task's code, the test build moves ahead of that task; the check never
+  moves behind it)
 - **Compare task:** (when the spec has a **Prototype:** line: one compare task after each covered
   screen's build task. It puts that screen's screenshot beside the prototype's, lists every
   difference in layout, colour, type, spacing and wording, and fixes them in the task until none is
