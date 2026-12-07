@@ -65,6 +65,14 @@ Run in CI in this order: unit → integration → E2E. Never skip unit if integr
 - **A subagent runs only the Go packages its task changed** (and their importers when it changed an
   exported name), never `./...` or `make test`. The session runs the full suite in package groups
   (`.pal-harness/skills/phase/references/subagents.md`, section 2).
+- **A new name needs a stub for its RED run.** In a typed stack where a missing name stops the build (Go,
+  TypeScript with type checks, Rust), a test that uses a function, method, field or type the code does not have
+  yet cannot build, so the run names no test (`undefined: X`, `[build failed]`): a build failure is not RED
+  evidence. For the RED run, add the smallest stubs that compile: the declaration with a zero value or a
+  "not built" error (`errors.New("not built")`), a new interface method also on each hand-written fake. Commit
+  the tests and fixtures alone (the package may not build at that commit); the stubs stay uncommitted and
+  become the start of the code commit. The RED lines then name each test (`--- FAIL: TestX`), and the report
+  says `Stubs for the RED run: <names>` (Pal Center phase 037, Tasks 5 and 8).
 - **A migration task runs its package whole.** A task that adds or changes a migration runs, in its
   **Prove it** and before it reports done, never `-run` filtered tests only: (1) the whole migrations
   package (`go test <migrations package>`, no `-run`); (2) each migration's up and down test, or its
@@ -77,29 +85,41 @@ Run in CI in this order: unit → integration → E2E. Never skip unit if integr
 - **Long runs stay in the foreground.** The Bash tool moves a command that passes 600 s to the
   background, and its result is lost or read late. So:
   - every full local Go run (the full check, a fix round's check, a package group) runs as
-    `timeout 580 <command>` in the foreground, with a Bash timeout of 600000 ms: the `timeout` ends
+    `timeout 580 <command>` (a final check that runs `make coverage` as a job instead: `go_api.md`,
+    **Coverage locally.**; that job is its full run) in the foreground, with a Bash timeout of 600000 ms: the `timeout` ends
     it first, with exit 124;
-  - **split up front:** when the last full run took over 6 minutes (the log's `ok <package> <N>s`
-    lines, or CI's test step), the slowest package runs alone and the rest together
-    (`go test $(go list ./... | grep -v <slow package>)`), and the log says
-    `go split: <package> alone (<N>s last time)`;
+  - **Groups sized by last time.** Every controller Go run (the full check, a fix round's check)
+    starts with `pal-harness gotest groups --dir <module folder>` and runs each heavy package, then each
+    group it prints, as
+    `GOFLAGS=-p=1 GOMEMLIMIT=2GiB timeout 580 pal-harness gotest run --dir <module folder> -- <the repo's go test flags> <its packages>`,
+    with `pal-harness mem` before each, in the foreground (Bash timeout 600000 ms). `gotest run` keeps
+    each package's wall time with its build and link (Go's `ok <package> <N>s` leaves them out, and
+    they are most of a group of many small packages) in a times file shared by every worktree, and
+    stops itself at 570 s, ending the test binaries too. `groups` puts a package alone when it is heavy
+    and packs the rest into groups of at most 400 s by the slowest of their last three runs. The log
+    says `go groups: <K> (heavy <package> <N>s, …; groups <N>s, <N>s)`. With no times yet (exit 1), it
+    splits the light packages in two, the heavy ones taken from CI's `ok` lines as `--alone <package>`,
+    and the run records them (Pal Center phase 036: "the rest" cut at 580 s, `worktreeset` 196 s heavy
+    unseen);
   - **a task's test command is written into the plan the same way**, since an agent copies it word for
     word and the Bash tool can move a command with no timeout of its own to the background after about
-    180 s: the plan reads each package's last time (CI's `ok <package> <N>s` lines, or the last log); a
+    180 s: the plan reads each package's last time (`pal-harness gotest groups`; with no times yet, CI's `ok <package> <N>s` lines); a
     package over 2 minutes is run as `timeout 580 <command>` (Bash timeout 600000 ms); a package over
     6 minutes (Pal Center's `internal/usecase`, about 7) is split in the plan up front: the task runs its
     own tests (`go test -run '<their names>' <package>`), and the whole package is left to the
     controller's group run, where it runs alone;
-  - **One heavy package at a time.** A **heavy** package took over 2 minutes last time (CI's
-    `ok <package> <N>s` lines, or the last log) or was cut by low memory before. Every controller Go
+  - **One heavy package at a time.** A **heavy** package took over 2 minutes last time (`gotest groups` prints it `heavy`; with no times yet, CI's
+    `ok <package> <N>s` lines) or was cut by low memory before (passed as `--alone <package>`). Every controller Go
     run (the full check, a fix round's check, a package group) runs each heavy package alone, as
     `timeout 580 <command>` with `pal-harness mem` before it (`--wait 9m` on exit 1), then the light
-    packages together, so low memory never kills a run with two heavy packages in it (Pal Center
+    packages in the groups `gotest groups` prints, so low memory never kills a run with two heavy packages in it (Pal Center
     phase 028 lost a fix-round run that way). The log says `go heavy: <package> alone (<N>s)`;
-  - Exit 124 splits the run the same way, then re-runs the groups. It is not a failure and not a fix
-    round. A group that exits 124 again is split in two.
-  - A command that cannot be split and passes 9 minutes (a local native build, `npm ci` with no cache)
-    runs as `pal-harness job start` and is waited on with `job wait` (`devops_cicd.md`, **Long builds.**).
+  - Exit 124 is not a failure and not a fix round: run `pal-harness gotest groups` again (the times
+    file now holds what finished, and the cut package as cut, so it goes alone), then run only the cut
+    group's packages that have no result yet, in the groups it prints. A group that exits 124 again is
+    split in two.
+  - A command that cannot be split and passes 9 minutes (a local native build, `npm ci` with no cache),
+    or `make coverage` once the full Go run passes 6 minutes (`go_api.md`, **Coverage locally.**), runs as `pal-harness job start` and is waited on with `job wait` (`devops_cicd.md`, **Long builds.**).
 
 ## Windows security tests
 
@@ -188,6 +208,14 @@ the owner's interactive session and as the self-hosted runner's standard user in
 - **The paired speed check:** the previous code (the phase's base on `origin/dev`) and the new code
   run in paired, alternating runs on the same machine in one sitting (old, new, old, new; 10 pairs by default and at least 5
   pairs).
+  - **Both sides from twin copies on one drive.** Base and new each run from a detached copy made for the
+    check, side by side: `git -C <component> worktree add --detach "$TEMP/speed-<repo>-<short new sha>/base"
+    <base sha>` and `.../new <new sha>`. One side never runs from the set and the other from elsewhere: the
+    drive each side runs from (or how this PC scans it) moves the p95 (Lim Family Password Vault phase 022:
+    base on C: against new on D: flagged 5 calls with identical code). Both copies are removed after
+    (`worktree remove --force`, then `worktree prune`). `summary.md`'s speed line names them:
+    `sides: base <sha> <path>, new <sha> <path>, one drive <X:>`. A same-code control (the new code against
+    itself) runs only to settle a flag on a call whose code did not change.
   - **The median of the pair ratios.** For each call, each pair gives a ratio, the new p95 over the
     old p95. A slowdown counts only when the median of the pair ratios is above 1.20 and the median
     difference is over 2 ms: Windows timers step in about 1 ms, so a 3 ms call can read 33% slower
@@ -198,7 +226,7 @@ the owner's interactive session and as the self-hosted runner's standard user in
   - **A flagged call is re-run alone:** `pal-harness cpu --wait 9m`, then 5 pairs of that call only.
     The re-run's result replaces the call's, and `summary.md` says `re-run alone: 5 pairs`. It is
     never a whole second sitting.
-  - `summary.md` records the base commit, the number of pairs, and per call the median ratio and the
+  - `summary.md` records the base commit, the two sides' paths, the number of pairs, and per call the median ratio and the
     median difference. The earlier report's numbers are context only, never the comparison.
   - **A quiet machine first:** run `pal-harness cpu --wait 9m` (Bash timeout 600000 ms) before the
     pairs. Still busy (exit 1, the owner gaming or another build): run anyway and write
