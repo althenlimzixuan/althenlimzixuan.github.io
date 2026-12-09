@@ -4,8 +4,10 @@
 - **Spec:** `spec.md` (approved on YYYY-MM-DD)
 
 > Reads in about 10 minutes. There is no plan stop: building starts once Claude's plan review passes.
-> Over 8 tasks (or about 30 KB): this file holds the summary and Part 1's tasks (up to 8), and each
+> Over 8 tasks (cut by task count, never by size): this file holds the summary and Part 1's tasks (up to 8), and each
 > later part goes in `plan-2.md`, `plan-3.md` …, reviewed one part at a time.
+> Lean: each task names its files, tests and commands, with the code in a line or two; a full code block
+> only for exact text you will read, a contract or schema, or a signature several tasks share (about 6 KB a task).
 > Written in plain English for you: no jargon, and a diagram's labels are words you would use.
 
 ## Summary
@@ -97,7 +99,7 @@ that is not is a major finding.
 
 1. Each test-script step (under `no-owner-test`, each What to expect now line): its task, its evidence (a test name, a
    named screenshot or a measured value) and, for a step QA walks, the QA seed that drives it or the spec's
-   `QA: owner test only` reason. (F-NNN step 1: Task 2, `TestX`, seed `project QC`; step 2: Task 3, `screens/task-3-home.png` …)
+   `QA: owner test only` reason (under `no-owner-test`, a `QA: known gap` line's proof and the task that makes it). (F-NNN step 1: Task 2, `TestX`, seed `project QC`; step 2: Task 3, `screens/task-3-home.png` …)
 2. Each **Existing behaviour** item: its test, named screenshot or measured value.
 3. The repo's gates, by name (its `CLAUDE.md` check line and each CI job): the task whose **Prove it** runs
    each. (`npm run check`: Tasks 1–4; CI `quality`: Task 4 …)
@@ -146,9 +148,13 @@ One block per task.
   uses one. A repo whose mocks still mirror the package tree writes the package's path into `--output`
   (`--keeptree=false --output internal/mocks/<package>`).
   Code for one OS adds the other OSes' checks, such as `GOOS=linux go vet ./...`,
-  `GOOS=darwin go vet ./...` or `cargo clippy --target x86_64-unknown-linux-gnu`. A task that
+  `GOOS=darwin go vet ./...` or `cargo clippy --target x86_64-unknown-linux-gnu`. A task that runs Go
+  tests in WSL, where WSL's git is older than 2.28, lists
+  `Known WSL-only failures (git <version>): <tests>; CI's Linux job proves them` (`linux-check.md` section 2). A task that
   changes QA sample data or a screen adds the project's QA checks command, from its `CLAUDE.md`
-  line `QA checks: <command>`, expected green. A Go package that took over 2 minutes last time (`pal-harness gotest groups`; with no times yet, CI's `ok` lines) runs
+  line `QA checks: <command>`, expected green. A dialog whose focus target depends on the real browser (a Cancel or
+  Escape return, a native `<dialog>`, `autofocus`, `inert`) adds `Browser check (QA): focus on <target> after <action>`
+  (`testing.md`, **Focus tests.**). A Go package that took over 2 minutes last time (`pal-harness gotest groups`; with no times yet, CI's `ok` lines) runs
   as `timeout 580` (`timeout 580 go test ./internal/usecase/...`); one over 6 minutes runs only the
   task's own tests, `-run '<their names>'`. A task that adds or changes a migration runs the whole migrations
   package, each migration's up and down test and every package whose tests read the migration list

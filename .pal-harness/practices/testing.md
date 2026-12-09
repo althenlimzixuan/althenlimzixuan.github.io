@@ -16,14 +16,22 @@
   (`LINT_TIMEOUT`, `go_api.md` **golangci-lint**) and `go test -timeout` (`TEST_TIMEOUT`, `go_api.md`
   **The test timeout scales in CI**) scale the same way, so a slow runner needs no timing fix after
   sign-off.
-- **Link tests.** A **link fix** (a fix for a major or critical finding where a path can leave its
-  root, or a link or junction is followed out of it: `review.md` section 4) adds tests that make real
+- **Link tests.** Up front: symlink cases skip on the self-hosted Windows runner (its account cannot
+  make symlinks without Developer Mode), and that is the rule, so it needs no findings stop (Pal Center
+  phase 039, decision 153). A **link fix** (a fix for a major or critical finding where a path can leave
+  its root, or a link or junction is followed out of it: `review.md` section 4) adds tests that make real
   links in a temp folder (`os.Symlink`; a junction with `mklink /J` or the Windows API), never mocks,
   one per case: the root itself a junction (still accepted); a junction inside pointing out; a
   symlink inside pointing out; a target that is itself a link; a plain path (still passing).
-  Junction cases always run on Windows. A symlink case may skip locally when the OS refuses the link
-  (Windows without Developer Mode), the skip naming its reason; in CI a skipped symlink case fails
-  the run.
+  Junction cases always run on Windows. **Symlinks on Windows:** a symlink case may skip on Windows,
+  locally or on the self-hosted Windows runner, when the OS refuses the link, but only when a junction
+  twin proves the same check on Windows and the Linux CI job runs the symlink case. The skip names both
+  (`t.Skip("symlink refused (no Developer Mode); junction twin TestX proves it here; Linux CI runs it")`),
+  and on Linux or macOS a skipped symlink case fails the run.
+- **An external tool's wording.** A test of git's, or any other external tool's, own message (an error,
+  a refusal, a status line) asserts its exit status, or one of a list of known wordings across versions,
+  never one version's text: git's words change between releases, and CI's Linux git is not the PC's
+  (Pal Center phase 039: CI went red on Linux on git's wording).
 
 ## Test Fixture Format
 
@@ -58,6 +66,14 @@ Run in CI in this order: unit → integration → E2E. Never skip unit if integr
 - Integration tests use `testcontainers-go` for MySQL + Redis — no shared test DB.
 - Table-driven test pattern is the default: `[]struct{ name, input, expected }`.
 - `//go:build integration` tag keeps unit test runs fast.
+- **Slow tests run in parallel.** A Go test that runs a real process (git, a CLI, a server) or takes
+  over 1 s calls `t.Parallel()` first, unless it uses `t.Setenv`, `os.Chdir` or other process-wide state
+  (a package variable it swaps, a fixed port), which is named in a comment. `GOFLAGS=-p=1` limits
+  packages, not the tests inside one, so this is where a slow package gets faster (Pal Center's
+  `internal/usecase`: 1,588 tests, none parallel, the 100 slowest 70% of its 318 s). A package over 2
+  minutes last time is measured with `pal-harness gotest slow --dir <module folder> <package>`, which
+  lists its slowest tests as `serial` or `parallel`; its slow serial tests become a task in the phase
+  that changes the package, or a backlog card.
 - **Local runs use less memory.** Every local Go test run, by a session or a subagent, sets
   `GOFLAGS=-p=1` and `GOMEMLIMIT=2GiB` in the command's environment
   (`GOFLAGS=-p=1 GOMEMLIMIT=2GiB make test`), so `make test` follows them with no Makefile change:
@@ -149,6 +165,17 @@ the owner's interactive session and as the self-hosted runner's standard user in
 - **Jest shims** for native modules export only what the native module exports. A parity test
   compares the shim's export list with the native module's, so a shim cannot hide a call the
   device does not have.
+- **Focus tests.** A jsdom test of where focus lands after a dialog waits until the dialog is gone
+  (`waitForElementToBeRemoved`, or `waitFor` on its absence), then asserts `toHaveFocus()` on the exact
+  target element, never that focus merely left the dialog or is not on `body` (phase 038's focus test
+  passed under its mutation until it did both). A target that depends on the real browser (a Cancel or
+  Escape return, a native `<dialog>`, `autofocus`, `inert`) also gets a line in the task's **Prove it**,
+  `Browser check (QA): focus on <target> after <action>`, which the QA pass runs in a real browser
+  (`references/qa.md` in the phase skill). With no `harness.qa_command`, the task runs it itself in the
+  browser tools against the dev server, like a render check: a screenshot
+  `specs/NNN-slug/screens/task-K-focus-<action>.png` and the log line
+  `browser check: focus on <target> after <action>: pass|fail (<where focus was>)`. Where no browser
+  reaches the screen (a mobile app), it becomes a step of the owner's staging test; it is never dropped.
 
 ## What Not to Test
 

@@ -21,7 +21,7 @@ postman:
 inbox:
   slack_prefix: pf
 harness:
-  version: 1.24.0
+  version: 1.26.0
   flow_overrides: [auto-promote]
   overrides:
     - item: "testing.md: 80% coverage gate"
